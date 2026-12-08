@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Design Studio — Beta v16.2</title>
+<html lang="en"><head><meta charset="utf-8"><title>Design Studio — Beta v16.3</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -50,6 +50,20 @@ body.navOff #splitNav{display:none}
 body.sideOff #splitSide{display:none}
 #bCollapseNav,#bCollapseSide{font-size:11px;padding:2px 6px}
 body.navFloat{--navw:0px!important}body.sideFloat{--sidew:0px!important}
+/* V16.3 guided tours */
+#tourOv{display:none;position:fixed;inset:0;z-index:90;pointer-events:none}
+#tourSpot{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.5),0 0 0 3px var(--acc);transition:all .2s ease;pointer-events:none}
+#tourCard{position:fixed;pointer-events:auto;background:var(--panel2);color:var(--txt);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.6);font-size:13px;line-height:1.5;transition:left .2s ease,top .2s ease}
+#tourCard h4{margin:4px 0 6px;font-size:15px;color:var(--txt);text-transform:none;letter-spacing:0}
+#tourCard .tcHead{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut)}
+#tourCard .tcHead button{padding:0 6px;background:transparent;border:0;color:var(--mut);font-size:14px}
+#tourCard .tcBtns{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+#tcTry{margin-top:8px;font-size:12px;color:var(--mut)}
+.tcTag{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--acc2);color:var(--acc2txt);font-weight:600;margin-right:4px}.tcTag.ok{background:#1e7a46;color:#fff}
+#tourPick{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:61}
+.tourItem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px}
+.tourItem span{font-size:12px;color:var(--mut)}
+#tourHint{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:55;font-size:13px}
 /* V16.1: a floating pane hides its splitter (it has no docked column to resize), and the
    collapse button MINIMISES it in place to its title bar instead of docking it. */
 body.navFloat #splitNav,body.sideFloat #splitSide{display:none}
@@ -387,7 +401,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Design <span>Studio</span><i class="betaTag">BETA v16.2</i></div>
+ <div class="logo">Design <span>Studio</span><i class="betaTag">BETA v16.3</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -422,6 +436,9 @@ input[type=date],input[type=time]{color-scheme:dark}
    <div class="hamSep"></div>
    <div class="hamSec">View</div>
    <button id="hmConsole">🖥 Show console (app log &amp; feedback)</button>
+   <div class="hamSep"></div>
+   <div class="hamSec">Help</div>
+   <button id="hmTours">🎓 Guided tours</button>
    <div class="hamSep"></div>
    <div class="hamSec">Settings</div>
    <button id="hmSettings">⚙ API keys &amp; AI model</button>
@@ -1367,6 +1384,12 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <input type="file" id="fPlan" accept="image/*,.pdf,.dxf,.dwg" hidden><input type="file" id="fCad" accept=".dxf,.dwg" hidden><input type="file" id="fProg" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden><input type="file" id="fOpen" accept=".json" hidden><input type="file" id="fVer" accept=".json" multiple hidden>
 </div>
+<div id="tourPick"><div class="mdl" style="width:min(520px,94vw)">
+ <h3>🎓 Guided tours</h3>
+ <div class="mb"><div class="sub" style="margin-bottom:10px">Each tour points at the real controls. Leave any time with <b>Esc</b>.</div><div id="tourList"></div></div>
+ <div class="mf"><button id="tourPickClose">Close</button></div>
+</div></div>
+<div id="tourHint"><span>👋 New here? Take a 2-minute tour of the screen.</span><button class="pri" id="tourHintGo">Start tour</button><button id="tourHintNo">No thanks</button></div>
 <div id="docView">
 <div class="docWrap">
 
@@ -1410,7 +1433,111 @@ input[type=date],input[type=time]{color-scheme:dark}
    <li>Open the <b>Furniture</b> library (F2), drag pieces straight onto the plan — they drop to true scale.</li>
    <li>Click the <b>2D/3D</b> switch to walk the same plan in 3D; drag the orbit ball (bottom-right) or the matching axis icon's camera to look around.</li>
    <li>Check <b>📋 Space program</b> for the live delta against what you've actually drawn, then export (☰ menu) to PNG/SVG/DXF/CSV/XLSX or a print-ready sheet.</li>
+   <li>Test the layout: <b>Syntax</b> tab for space syntax (integration, visibility, axial lines), <b>Lobby</b> tab for gates, queues and tailgating.</li>
+   <li>New here? <b>☰ → 🎓 Guided tours</b> walks you through each part on the real screen.</li>
   </ol>
+ </section>
+
+ <section class="docCard" id="docNew">
+  <h2>What's new</h2>
+  <ul>
+   <li><b>v16.3</b> — <b>Guided tours</b> (☰ menu → <i>Guided tours</i>): four step-by-step tours that point at the real controls — the interface, your first floor plan, the space program, and lobby flow &amp; security. This documentation was brought up to date.</li>
+   <li><b>v16.2</b> — <b>Lobby flow</b> tab: arrival peak, gate and screening lanes, queue waits and queue area (Fruin LOS), tailgating, and an agent simulation on the plan.</li>
+   <li><b>v16.1</b> — <b>Space syntax</b> completed: outside (carrier) node, convexity check, selectable radius, entropy, difference factor; VGA clustering, control, controllability, entropy and through-vision; agent analysis; axial map and angular segment analysis (NAIN, NACH).</li>
+   <li><b>v16.1</b> — <b>Floating panels</b>: the collapse button on a floating Tools or Properties panel now minimises it to its title bar <i>in place</i>; the floating Properties panel can be resized from its corner; the panel splitter no longer opens an empty gap.</li>
+   <li><b>v16.0</b> — CAD import (DXF + DWG), My furniture + furniture schedule, email notifications add-on, live-synced north/scale settings.</li>
+  </ul>
+ </section>
+
+ <section class="docCard" id="docLayout">
+  <h2>The screen at a glance</h2>
+  <div class="docGrid">
+   <div class="docTile"><b>Top bar</b><span><b>📂 Floor plan</b> (image, PDF, DXF, DWG) · <b>📋 Space program</b> · <b>☁ Cloud</b> · <b>Units</b> SF / m² · the <b>Scale</b> pill (red = not set) · Undo / Redo · <b>☰ menu</b> (save, open, versions, CAD import, export, plan assistant, daylight, console, settings, guided tours).</span></div>
+   <div class="docTile"><b>Floor bar</b><span>One tab per floor. <b>+ Floor</b> adds one; <b>Delete floor</b> removes the open one.</span></div>
+   <div class="docTile"><b>Left — Tools</b><span>Move / Select / Rotate · zone tools (Zone, RRect, Polygon, Ngon, Circle, Freehand, Boundary, Trace boundary) · Wall, Door, Window, Stairs · Equip (security) · Furniture · Pen, Marker, Text, Comment · Measure, DimChain, Scale · Pan · Copy, Delete, Fit. A small triangle on a button means more tools are grouped under it.</span></div>
+   <div class="docTile"><b>Right — Properties</b><span>Tabs: <b>Program</b> (space program and auto-layout), <b>Zones</b> (area by function), <b>Flow</b> (adjacency), <b>Syntax</b> (space syntax), <b>Properties</b> (the selected object, layers and display), <b>Lobby</b> (lobby flow), <b>Comments</b>.</span></div>
+   <div class="docTile"><b>Canvas</b><span>Your plan. North arrow, scale bar, axis gizmo and the 2D/3D switch float over it; each has a ⚙ for position lock and size.</span></div>
+   <div class="docTile"><b>Status bar</b><span>Scale, zoom, an AutoCAD-style command line, and a hint for the active tool.</span></div>
+  </div>
+  <h3>Panels</h3>
+  <ul>
+   <li>Drag the edge between a panel and the canvas to make the panel wider or narrower.</li>
+   <li><b>◀ / ▶</b> collapses a docked panel to a thin strip. <b>⧉</b> floats it over the canvas — drag its title bar to move it.</li>
+   <li>On a floating panel the button becomes <b>–</b>: it minimises the panel to its title bar where it is; <b>▢</b> restores it. Drag the bottom-right corner of the floating Properties panel to resize it. Position, size and state are saved with your settings.</li>
+  </ul>
+ </section>
+
+ <section class="docCard" id="docPlan">
+  <h2>Floor plan, scale, north and units</h2>
+  <ol class="docSteps">
+   <li><b>📂 Floor plan</b> loads an image or PDF to trace over (or a DXF/DWG, read at true scale). Hide it or fade it in Properties → <i>Display</i>.</li>
+   <li><b>Set the scale</b>: click the red <b>⚠ Scale</b> pill (or the <b>Scale</b> tool, <kbd>K</kbd>), click two points of a length you know, and type the real length in mm. Or trace a 1 m / 5 ft reference square. The pill turns green when set.</li>
+   <li><b>North</b>: Properties → <i>Display</i> → <b>North arrow</b> and <b>North angle (°)</b>. Drag the arrow on the canvas to place it; tick <i>lock</i> once it is right.</li>
+   <li><b>Units</b>: the <b>SF / m²</b> switch in the top bar changes every area shown. Lengths in the panels are in metres.</li>
+  </ol>
+ </section>
+
+ <section class="docCard" id="docZones">
+  <h2>Zones, rooms and circulation</h2>
+  <ul>
+   <li>Draw with <b>Zone</b> (<kbd>R</kbd>), <b>Polygon</b> (<kbd>P</kbd>), <b>Circle</b>, <b>Ngon</b> or <b>Freehand</b> (<kbd>Q</kbd>). When you finish, a small box asks for the <b>name</b> and <b>category</b> — this is how a shape becomes a room.</li>
+   <li>Rename or recolour later in Properties → <i>Object properties → Zone</i>. <b>+</b> next to the name adds it to the space program.</li>
+   <li><b>Circulation buffer</b>: each zone can show a shaded ring = its share of circulation. Set <i>Space type</i> (shared 25% / individual 45%) or type your own <i>Circulation %</i>. Where two zones touch, the shared side's ring disappears.</li>
+   <li><b>Boundary</b> (<kbd>U</kbd>) marks the usable floor; auto-layout fills it.</li>
+   <li>Walls: draw with <b>Wall</b> (<kbd>W</kbd>) or right-click zones → <b>Generate walls</b>. Doors and windows snap onto walls and follow them.</li>
+  </ul>
+ </section>
+
+ <section class="docCard" id="docProgram">
+  <h2>Space program, first pass and shape control</h2>
+  <ol class="docSteps">
+   <li><b>📋 Space program → Import space program</b>: drop a CSV/Excel file or paste rows from Excel.</li>
+   <li><b>Map the columns</b>: pick the sheet and header row, the area unit (SF / m²), whether area is per room or the row total, then tell the tool which column is <b>Function</b> and <b>Area</b> (required), and optionally Qty, Group / adjacency, Colour, Min width/depth, Tag, Circulation %. Check the preview, then <b>Import</b>.</li>
+   <li><b>Auto-layout</b> (Program tab): set <b>Circulation %</b>, <b>Placement</b> and <b>Room shape</b> (rectangle, rounded, circle, hexagon — area always matches the program), then <b>⚡ Generate first-pass layout</b>. Rooms with the same Group stay together.</li>
+   <li>The Program table shows target vs drawn area and the <b>Δ</b> live as you edit.</li>
+  </ol>
+  <h3>Locks, grouping and transforms</h3>
+  <ul>
+   <li><b>🔒 Area lock</b> (Properties → Zone, next to Width/Depth): <i>locked</i> = dragging a handle keeps the area <b>constant</b> (the other side adjusts); <i>unlocked 🔓</i> = <b>dynamic</b> area, the shape grows or shrinks freely.</li>
+   <li><b>📍 Position lock</b>: blocks move, resize and rotate (📌 when locked). Separate from the area lock.</li>
+   <li><b>Multi-select</b> (Shift-click or box-drag) shows a small bar: 📍 position lock, 🔓 area lock and <b>⤡ transform</b> to move/resize/rotate the selection as one group; the align bar lines shapes up or distributes them.</li>
+   <li><b>🔗 Combine into unit</b>: groups 2+ touching zones under one name and area (e.g. Reception + Waiting → "Reception Lobby"); <b>✂ Split unit</b> undoes it.</li>
+   <li><b>Change shape</b>: turn a zone into a rectangle, rounded rectangle, circle or hexagon — it keeps its own area.</li>
+  </ul>
+ </section>
+
+ <section class="docCard" id="docSyntax">
+  <h2>Space syntax (Syntax tab)</h2>
+  <ul>
+   <li><b>Room graph</b>: zones are nodes, doors and open edges are links. Scores per zone: integration, depth from outside, connectivity, local integration (radius R2–R7), choice and normalised choice, control, entropy, space type a/b/c/d. The <b>outside (carrier)</b> node roots the <b>justified graph</b>. Non-convex zones are flagged with a dashed orange outline — split them for a true convex map. <b>Readings</b>: intelligibility, synergy, difference factor, mean entropy, integration by function.</li>
+   <li><b>Visibility (VGA)</b>: a grid over the floor; heatmaps for visual integration, connectivity, depth, walking distance, isovist area, clustering, visual control, controllability, entropy and through-vision. <b>📍 Isovist at a point</b> shows what is visible from one spot.</li>
+   <li><b>Agent analysis</b>: walkers with a 170° view choose a visible spot, walk 3 steps, and look again; the heatmap shows footfall.</li>
+   <li><b>Axial &amp; segment map</b>: the fewest straight lines through every zone and connection; axial integration, connectivity and choice; segment angular analysis (NAIN, NACH). CSV export.</li>
+  </ul>
+ </section>
+
+ <section class="docCard" id="docLobby">
+  <h2>Lobby flow, security and tailgating (Lobby tab)</h2>
+  <ol class="docSteps">
+   <li>Place gates with the <b>Equip</b> tool (<kbd>E</kbd>): tripod turnstile, speed gate, wide/accessible lane (PD gate), walk-through metal detector, bag X-ray. Each symbol is one lane.</li>
+   <li>In <b>Lobby</b>, enter the population, attendance % and the <b>peak 5-minute arrival %</b> (CIBSE design 12–15%; measured modern offices ~6–8%).</li>
+   <li>Check the <b>gate table</b>: lanes found on the plan, lanes to use, persons/min per lane and variability. Change them to test options.</li>
+   <li>Read the <b>Results</b>: capacity, utilisation, mean and 95% wait, design queue and the lanes needed — for screening and gates separately. Pick the lobby zone under <b>Queue area</b> to see its LOS.</li>
+   <li><b>Tailgating</b>: set the attempt rate; the stop/detect share per gate type gives alarms and unseen unauthorised entries per day.</li>
+   <li><b>▶ Run simulation</b>: people enter through the exterior door (or a point you pick), walk to the quickest lane, queue in line and pass through. Play it back, switch on the <b>LOS map</b>, export CSV.</li>
+  </ol>
+  <p class="docMut">Every default has a source or a stated assumption — see <i>Data &amp; assumptions</i> at the bottom of the Lobby tab. People cannot walk around a gate line in the simulation, so draw walls or barriers beside the gates.</p>
+ </section>
+
+ <section class="docCard" id="docTours">
+  <h2>Guided tours</h2>
+  <p>Open <b>☰ → 🎓 Guided tours</b>. Each tour highlights the real control and explains it; use <b>Next</b>, <b>Back</b> or <b>Esc</b> to leave. Steps marked <i>Try it</i> wait until you do the action (or press Next to skip).</p>
+  <div class="docGrid">
+   <div class="docTile"><b>1 · The interface</b><span>Top bar, menu, floor bar, tools, properties tabs, canvas and status bar.</span></div>
+   <div class="docTile"><b>2 · Your first floor plan</b><span>Upload a plan, set the scale, north and units, draw and name your first zone, set circulation.</span></div>
+   <div class="docTile"><b>3 · Space program to layout</b><span>Import, map Excel columns, choose a shape, generate the first pass, then lock area/position, group and transform.</span></div>
+   <div class="docTile"><b>4 · Lobby flow &amp; security</b><span>Place turnstiles and screening, size the gate line and queue, tailgating, run the simulation.</span></div>
+  </div>
  </section>
 
  <section class="docCard">
@@ -1422,6 +1549,7 @@ input[type=date],input[type=time]{color-scheme:dark}
    <li>Furniture/move planning: place real furniture to scale before a physical move.</li>
    <li>Teaching/learning basic floor-planning and space-programming concepts.</li>
    <li>Lightweight 3D walkthrough of a 2D plan without a full BIM tool.</li>
+   <li>Testing how a layout performs: integration and visibility (space syntax), gate-line and queue sizing, tailgating risk.</li>
   </ul>
  </section>
 
@@ -7429,6 +7557,140 @@ $('bLfCsv').onclick=()=>{const R=lfCalc(),L=lfState(),o=[['Item','Value'].join('
  if(lfSim){lfSim.stRes.forEach(s=>{const n='Sim '+(s.st===1?'screening':'gates');p(n+' mean wait s',s.mean.toFixed(1));p(n+' 95% wait s',s.p95.toFixed(1));p(n+' peak queue',s.maxQ)});
   p('Sim tailgate attempts',lfSim.ev.tgTry);p('Sim unseen tailgates',lfSim.ev.tgUnseen);p('Sim worst crowding m2/person',isFinite(lfSim.worst)?lfSim.worst.toFixed(2):'')}
  dl('lobby_flow.csv',URL.createObjectURL(new Blob([o.join('\n')],{type:'text/csv'})))};
+
+// ========================================================================
+// V16.3: Guided tours. A spotlight over the real control + a card with Next / Back / Skip.
+// Steps: {sel (CSS selector or fn returning an element), title, body, before() (set the UI up:
+// switch tab, open menu, select something), wait() (Try-it: the card waits until it returns true,
+// Next still skips), action:{label,run} (an extra button, e.g. load sample data)}.
+// The spotlight does not block clicks, so the user can try each control while the card is open.
+// When a step's target is missing or hidden, the card shows in the middle with the same text.
+// RULE (see CLAUDE.md): when a control changes, fix its tour step here in the same change.
+// ========================================================================
+const tq=s=>typeof s==='function'?s():document.querySelector(s);
+const tVisible=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>2&&r.height>2&&getComputedStyle(el).visibility!=='hidden'&&el.offsetParent!==null};
+const tTab=id=>()=>{if(typeof switchTab==='function')switchTab(id);if(typeof setSideOff==='function'&&document.body.classList.contains('sideOff'))setSideOff(false);if(document.body.classList.contains('sideFloat')){const sd=document.querySelector('aside');if(sd.classList.contains('min'))setSideOff(false)}};
+const tGroupOpen=id=>()=>{const g=$(id);if(g)g.classList.remove('collapsed')};
+const tMenu=()=>{setTimeout(()=>toggleHamMenu(true),0)};
+const tTool=t=>()=>{const b=document.querySelector(`nav [data-t="${t}"]`);return tVisible(b)?b:(b&&b.closest('.toolgrp'))||b};
+const tLobby=()=>{tTab('pL')();if(typeof lfRender==='function')lfRender()};
+const tZones=()=>S.objs.filter(o=>isZone(o)&&layerVisible(o));
+const tSelZone=()=>{const z=tZones();if(z.length){sels=[z[z.length-1]];loadSel();sync()}};
+const tSelTwo=()=>{const z=tZones();if(z.length>=2){sels=[z[0],z[1]];loadSel();sync()}};
+const tSample=()=>{$('paste').value='Function\tArea\tQty\tGroup\nReception\t40\t1\tFront\nWaiting\t25\t1\tFront\nMeeting Room\t18\t3\tMeet\nOpen Workspace\t160\t1\tWork\nPantry\t20\t1\tSupport\nStore\t10\t2\tSupport';
+ if(typeof setUnit==='function')setUnit('m²');$('bPaste').click();setTimeout(()=>{try{const u=$('mUnit');if(u){u.value='m²';u.dispatchEvent(new Event('change'))}}catch(e){}},50)};
+const TOURS=[
+{id:'ui',title:'1 · The interface',sub:'Top bar, menu, tools, panels, canvas',steps:[
+ {title:'Welcome to SpaceStory',body:'This tour shows where everything is. It takes about 2 minutes. Use <b>Next</b> and <b>Back</b>, or press <b>Esc</b> to leave at any time.'},
+ {sel:'header',title:'Top bar',body:'The main actions for the whole project live here: the floor plan, the space program, cloud, units, the scale, undo/redo and the menu.'},
+ {sel:'#bPlan',title:'Floor plan',body:'Bring in a reference drawing to trace over — an image, a PDF, or a DXF/DWG (read at true scale).'},
+ {sel:'#bProg',title:'Space program',body:'Opens the <b>Program</b> tab: import your room list from Excel or CSV and compare target vs drawn area.'},
+ {sel:'#bCloud',title:'Cloud',body:'Optional: connect a cloud workspace to share projects and work together live.'},
+ {sel:()=>$('uSF').parentElement,title:'Units',body:'Switch every area between <b>SF</b> and <b>m²</b>. Lengths in the panels stay in metres.'},
+ {sel:'#scalePill',title:'Scale',body:'Red means the plan has no real scale yet. Click it to set the scale from a known length. It turns green when done.'},
+ {sel:'#bUndo',title:'Undo / redo',body:'Every change can be undone (<kbd>Ctrl+Z</kbd>) and redone (<kbd>Ctrl+Y</kbd>).'},
+ {sel:'#hamMenu',before:tMenu,title:'The ☰ menu',body:'<b>File</b>: save, open, version history, CAD import. <b>Export</b>: PNG, sheet, SVG, DXF, CSV, Excel. <b>Advanced</b>: plan assistant and daylight. <b>View</b>: console. <b>Settings</b>: AI keys. The guided tours are here too.'},
+ {sel:'#floorbar',title:'Floors',body:'One tab per floor. <b>+ Floor</b> adds a floor; <b>Delete floor</b> removes the open one.'},
+ {sel:'nav',title:'Tools (left)',body:'Everything you draw with. A small triangle on a button means more tools sit under it — click and hold, or click the triangle.'},
+ {sel:'nav [data-grp="selectmove"]',title:'Move and Select',body:'<b>Move</b> (<kbd>G</kbd>) picks and drags. <b>Select</b> (<kbd>V</kbd>) only selects. <b>Rotate</b> (<kbd>O</kbd>) sits just below.'},
+ {sel:'nav [data-grp="zone"]',title:'Zone tools',body:'Draw rooms and areas: <b>Zone</b> (rectangle), rounded rectangle, <b>Polygon</b>, <b>Ngon</b>, <b>Circle</b>, <b>Freehand</b>, and the usable-floor <b>Boundary</b>.'},
+ {sel:'nav [data-grp="wall"]',title:'Walls, doors, windows, stairs',body:'Draw walls like CAD, then hang doors and windows on them — they follow the wall when it moves.'},
+ {sel:'nav [data-t="security"]',title:'Equip',body:'Security equipment: turnstiles, speed gates, wide lanes, metal detectors and bag scanners. Used by the <b>Lobby</b> tab.'},
+ {sel:'#bFurnLibrary',title:'Furniture',body:'Open the furniture library and drag pieces straight onto the plan at true scale.'},
+ {sel:'nav [data-grp="measure"]',title:'Measure and scale',body:'<b>Measure</b>, <b>DimChain</b> for strings of dimensions, and <b>Scale</b> to calibrate the plan.'},
+ {sel:'#bFit',title:'Copy, Delete, Fit',body:'Duplicate or delete the selection. <b>Fit</b> (<kbd>F</kbd>) zooms to the whole plan.'},
+ {sel:'#dragNav',title:'Panel buttons',body:'<b>◀</b> collapses the tool panel; <b>⧉</b> floats it over the canvas. A floating panel gets <b>–</b> to minimise it to its title bar.'},
+ {sel:'aside .tabs',before:tTab('pP'),title:'Properties (right)',body:'<b>Program</b> space program · <b>Zones</b> area by function · <b>Flow</b> adjacency · <b>Syntax</b> space syntax · <b>Properties</b> the selected object and display settings · <b>Lobby</b> gates and queues · <b>Comments</b>.'},
+ {sel:'#dragSide',title:'Move, minimise, resize',body:'Same buttons as the tool panel. Float it with <b>⧉</b>, drag the title bar, minimise with <b>–</b>, and drag the bottom-right corner to resize.'},
+ {sel:'#cvw',title:'The canvas',body:'Your plan. Wheel to zoom, hold <kbd>Space</kbd> and drag to pan. The north arrow, scale bar, axis gizmo and 2D/3D switch float on top — each has a ⚙ for lock and size.'},
+ {sel:'footer',title:'Status bar',body:'Scale, cursor position, zoom, selection, and a command line: type <kbd>REC</kbd>, <kbd>LINE</kbd> … and press Enter, like AutoCAD.'},
+ {title:'That is the tour',body:'Next, take <b>2 · Your first floor plan</b> to draw your first rooms. All tours are in <b>☰ → 🎓 Guided tours</b>, and the full guide is in the <b>1. Documentation</b> tab.'}]},
+{id:'plan',title:'2 · Your first floor plan',sub:'Upload, scale, north, units, first zone, naming, circulation',steps:[
+ {title:'Your first floor plan',body:'You will load a plan, give it a real scale, set north and units, draw and name a room, and set its circulation. Steps marked <b>Try it</b> wait for you — or press Next.'},
+ {sel:'#bPlan',title:'1. Upload a floor plan',body:'Click <b>📂 Floor plan</b> and pick an image or PDF of your plan (DXF/DWG also work and come in at true scale). No plan? Skip — you can draw on a blank canvas.',wait:()=>!!S.plan,tryIt:true},
+ {sel:'#scalePill',title:'2. Set the scale',body:'Click the scale pill. Choose <b>Pick two points</b>, click both ends of a length you know (a door, a grid bay, a wall run), and type the real length in <b>mm</b>. The pill turns green.',wait:()=>!!S.verified,tryIt:true},
+ {sel:tTool('calib'),title:'Scale tool',body:'You can redo the scale any time with the <b>Scale</b> tool (<kbd>K</kbd>, under the Measure button) or from the pill.'},
+ {sel:()=>$('uSF').parentElement,title:'3. Units',body:'Pick <b>m²</b> or <b>SF</b>. All areas update at once — you can switch back and forth freely.'},
+ {sel:'#iNorth',before:()=>{tTab('pS')();tGroupOpen('pgSketch')()},title:'4. North arrow',body:'In <b>Properties → Display</b>, keep <b>North arrow</b> on. Drag the arrow on the canvas to where you want it.',hl:el=>el.closest('label')},
+ {sel:'#iNorthA',before:()=>{tTab('pS')();tGroupOpen('pgSketch')()},title:'North angle',body:'Type the angle so the arrow matches the north on your drawing, then tick <b>lock</b> beside it so it cannot turn by accident.'},
+ {sel:'nav [data-t="rect"]',title:'5. Draw your first zone',body:'Pick <b>Zone</b> (<kbd>R</kbd>) and drag a rectangle over a room. For odd shapes use <b>Polygon</b> (<kbd>P</kbd>: click corners, click the start to close) or <b>Freehand</b> (<kbd>Q</kbd>).',base:()=>tZones().length,wait:b=>tZones().length>b,tryIt:true},
+ {sel:'#zonePop',title:'6. Name it',body:'When you finish a zone this box asks for its <b>name</b> (e.g. "Meeting Room") and <b>category</b>. Press <b>Done</b>. The name links the room to the space program.'},
+ {sel:'#iName',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},title:'Rename and recolour',body:'With a zone selected, <b>Properties → Zone</b> lets you change the name, category, fill, outline and size. <b>+</b> next to the name adds it to the space program.'},
+ {sel:'#iWm',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},title:'Exact size',body:'Type the <b>width</b> and <b>depth</b> in metres for an exact room size.'},
+ {sel:'#iCircOn',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},hl:el=>el.closest('label'),title:'7. Circulation',body:'Each zone can carry a <b>circulation buffer</b> — a shaded ring for the corridor share it needs. Where two zones touch, that side of the ring disappears.'},
+ {sel:'#iSpaceType',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},title:'Circulation amount',body:'<b>Shared / open</b> uses 25%, <b>Individual</b> (offices, cabins) 45%. Or type your own <b>Circulation %</b>. Buffer area = zone area × this %.'},
+ {sel:tTool('boundary'),title:'8. Usable floor',body:'Draw a <b>Boundary</b> (<kbd>U</kbd>, under the Zone button) around the usable floor. Auto-layout fills it, and the program counts against it.'},
+ {sel:'nav [data-grp="wall"]',title:'9. Walls and doors',body:'Draw walls with <b>Wall</b> (<kbd>W</kbd>), or right-click zones → <b>Generate walls</b>. Then add <b>Doors</b> (<kbd>D</kbd>) on the walls.'},
+ {title:'Done',body:'You have a scaled plan with named rooms. Next: <b>3 · Space program to layout</b>.'}]},
+{id:'prog',title:'3 · Space program to layout',sub:'Import, map columns, shapes, first pass, locks, grouping, transforms',steps:[
+ {title:'From a room list to a layout',body:'You will import a space program, map its Excel columns, generate a first-pass layout, then control the shapes with locks, grouping and transforms.'},
+ {sel:'#progEmpty button.pri',before:tTab('pP'),title:'1. Import the program',body:'Click <b>Import space program</b>. (If a program is already loaded, use <b>➕ Import additional program</b> lower down.)',wait:()=>$('modal').style.display==='flex',tryIt:true},
+ {sel:'#dz',before:()=>{if($('modal').style.display!=='flex')openImport()},title:'2. Your file',body:'Drop a <b>.csv</b> or <b>.xlsx</b> here, or click to browse. You can also paste rows straight from Excel below (include the header row).',action:{label:'Use sample data',run:tSample}},
+ {sel:'#mSheet',before:()=>{if($('modal').style.display!=='flex')openImport()},hl:el=>el.closest('.row'),title:'3. Read the file right',body:'Pick the <b>sheet</b> and the <b>header row</b>, the <b>area unit</b> in the file (SF or m²), and whether the area is <b>per room</b> (× Qty) or the <b>row total</b>.'},
+ {sel:'#mN',before:()=>{if($('modal').style.display!=='flex')openImport()},hl:el=>el.closest('.map'),title:'4. Map the columns',body:'Tell the tool which column is the <b>Function</b> (room name) and the <b>Area</b> — both required. Optional: <b>Qty</b>, <b>Group / adjacency</b> (rooms kept together), <b>Colour</b>, minimum width/depth, <b>Tag</b>, circulation % and colour.'},
+ {sel:'#mPrev',before:()=>{if($('modal').style.display!=='flex')openImport()},title:'5. Check the preview',body:'Each row shows how it was read and the total below. Errors appear in red. Then press <b>Import</b>.',wait:()=>$('modal').style.display!=='flex'&&S.prog&&S.prog.length>0,tryIt:true},
+ {sel:'#iCirc',before:tTab('pP'),hl:el=>el.closest('.row'),title:'6. Layout settings',body:'<b>Circulation %</b> adds corridor space around the rooms. <b>Placement</b>: fill the boundary, or a parking-lot style row.'},
+ {sel:'#iGenShape',before:tTab('pP'),title:'7. Choose the room shape',body:'Rectangle, rounded rectangle, circle or hexagon. The area always matches the program exactly.'},
+ {sel:'#bGen',before:tTab('pP'),title:'8. Create the first pass',body:'Click <b>⚡ Generate first-pass layout</b>. Rooms are placed in the boundary; rooms in the same Group stay together. Set the scale first so sizes are real.',base:()=>tZones().length,wait:b=>tZones().length>b,tryIt:true},
+ {sel:'#tp',before:tTab('pP'),title:'Target vs drawn',body:'The Program table compares the <b>target</b> area with what is <b>drawn</b>; <b>Δ</b> updates live as you edit shapes.'},
+ {sel:'#bAreaLock',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},title:'9. Area lock — constant vs dynamic area',body:'<b>🔒 Locked</b>: drag a handle and the area stays <b>constant</b> — the other side adjusts. <b>🔓 Unlocked</b>: the area is <b>dynamic</b> and changes as you drag. Try dragging a corner of the selected zone both ways.'},
+ {sel:'#bPosLock',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},title:'10. Position lock',body:'<b>📍</b> locks the zone in place: no move, resize or rotate (shows <b>📌</b>). It is separate from the area lock — use it for fixed rooms like cores.'},
+ {sel:'#multiSelBar',before:()=>{tSelTwo();tTab('pS')()},title:'11. Group selection',body:'Shift-click or box-drag to select several zones. This bar appears: 📍 lock position and 🔓 lock area on all of them, and <b>⤡</b> to move, resize or rotate the selection <b>as one group</b>.'},
+ {sel:'#alignbar',before:tSelTwo,title:'Align and distribute',body:'Line the selection up left, centre or right, top or bottom, spread it evenly, or butt the shapes together in a row or column.'},
+ {sel:'#bCombineUnit',before:()=>{tSelTwo();tTab('pS')();tGroupOpen('pgObject')()},title:'12. Combine into a unit',body:'Groups 2+ touching zones under one name and area — e.g. Reception + Waiting → "Reception Lobby". Each keeps its outline. <b>✂ Split unit</b> undoes it.'},
+ {sel:'#iShapeChange',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},title:'13. Change shape, same area',body:'Turn the selected zones into a rectangle, rounded rectangle, circle or hexagon. Each one <b>keeps its own area</b>. Right-click a shape for the same menu.'},
+ {sel:'nav [data-t="rotate"]',title:'14. Rotate',body:'<b>Rotate</b> (<kbd>O</kbd>): drag to turn in 10° steps (<kbd>Shift</kbd> = 90°), or type an angle and press Enter.'},
+ {title:'Done',body:'You went from a room list to a controlled first-pass layout. Next: <b>4 · Lobby flow &amp; security</b>.'}]},
+{id:'lobby',title:'4 · Lobby flow & security',sub:'Turnstiles, screening, queues, tailgating, simulation',steps:[
+ {title:'Lobby flow and security',body:'You will place turnstiles and screening, size the gate line and queue for the morning peak, check tailgating, and run a simulation of people on your plan.'},
+ {sel:'nav [data-t="security"]',title:'1. Place the equipment',body:'Pick <b>Equip</b> (<kbd>E</kbd>) and click on the plan to place a lane. Place one symbol per lane, side by side across the entry.',base:()=>S.objs.filter(o=>o.type==='security').length,wait:b=>S.objs.filter(o=>o.type==='security').length>b,tryIt:true},
+ {sel:'#iEquip',before:()=>{const g=S.objs.filter(o=>o.type==='security');if(g.length){sels=[g[g.length-1]];loadSel();sync()}tTab('pS')();tGroupOpen('pgObject')()},title:'2. Choose the type',body:'<b>Turnstile</b> (tripod), <b>Speed gate</b> (glass barrier), <b>PD gate</b> (wide / accessible lane), <b>Security scanner</b> (walk-through metal detector) or <b>Baggage scanner</b>. Scanners are the screening stage before the gates.'},
+ {sel:'#lfPop',before:tLobby,hl:el=>el.closest('.box'),title:'3. Who arrives',body:'Open the <b>Lobby</b> tab. Enter the <b>population</b>, today\'s <b>attendance %</b>, and the <b>peak 5-minute arrival %</b> — CIBSE design values are 12–15%, measured modern offices about 6–8%.'},
+ {sel:'#lfCred',before:tLobby,title:'Credential and targets',body:'The <b>credential</b> (card, mobile, face, QR) changes the time per passage. Set the <b>target wait</b> (95% of people wait less) and the <b>design queue LOS</b>.'},
+ {sel:'#tLfGates',before:tLobby,hl:el=>el.closest('.box'),title:'4. Gates and screening',body:'<b>Plan</b> = lanes found on your drawing. Change <b>Use</b> to test other counts, and <b>p/min</b> / <b>CV</b> for other equipment. Defaults come from manufacturer and trade-press data.'},
+ {sel:'#lfTg',before:tLobby,hl:el=>el.closest('.box'),title:'5. Tailgating',body:'The <b>attempt rate</b> is the share of passages where someone follows on one credential. Per gate type, <b>Stopped</b> = blocked by the barrier, <b>Detected</b> = alarm raised.'},
+ {sel:'#lfRes',before:tLobby,title:'6. Results',body:'For screening and gates: capacity, utilisation, mean and 95% wait, the design queue and the <b>lanes needed</b>. The chart shows arrivals against capacity over the peak hour. ⚠ means the target is not met.'},
+ {sel:'#lfZone',before:tLobby,hl:el=>el.closest('.box'),title:'7. Queue area',body:'Pick the zone people queue in. You get the area the queue needs at your design LOS and the LOS the zone actually gives (Fruin: A ≥ 1.2 m² per person … F &lt; 0.19).'},
+ {sel:'#lfSpawnMode',before:tLobby,title:'8. Where people come in',body:'By default people enter through the <b>exterior doors</b> (a door with a zone on one side only). Or choose <b>Point I pick</b> and click the entrance on the plan.'},
+ {sel:'#bLfRun',before:tLobby,title:'9. Run the simulation',body:'People arrive on the peak profile, walk to the quickest lane, queue in line and pass through; some try to tailgate. Draw walls or barriers beside the gates — people cannot walk around a gate line in the model.',wait:()=>!!(typeof lfSim!=='undefined'&&lfSim),tryIt:true},
+ {sel:'#bLfPlay',before:tLobby,hl:el=>el.closest('.row'),title:'10. Play it back',body:'Press ▶ or drag the slider. Blue = walking, amber = queuing, green = at the gate. Change the speed on the right.'},
+ {sel:'#lfShowLos',before:tLobby,hl:el=>el.closest('label'),title:'11. Crowding map',body:'Shows the worst crowding (30-second average) as Fruin LOS colours. The table above gives waits, the peak queue, tailgate attempts and anyone left queuing outside.'},
+ {sel:'#lfSrc',before:tLobby,hl:el=>el.closest('.box'),title:'12. Data and assumptions',body:'Every default has a source or a stated assumption. Check them against your project and change any input.'},
+ {title:'Done',body:'You sized the gate line, the queue and the tailgating risk, and tested them with a simulation. All tours: <b>☰ → 🎓 Guided tours</b>.'}]}];
+let tourCur=null,tourIdx=0,tourPoll=null;
+function tourEls(){let o=$('tourOv');if(o)return o;o=document.createElement('div');o.id='tourOv';
+ o.innerHTML='<div id="tourSpot"></div><div id="tourCard" role="dialog" aria-live="polite"><div class="tcHead"><span id="tcStep"></span><button id="tcX" title="Leave the tour (Esc)">✕</button></div><h4 id="tcTitle"></h4><div id="tcBody"></div><div id="tcTry"></div><div class="tcBtns"><button id="tcBack">Back</button><button id="tcAct" style="display:none"></button><button class="pri" id="tcNext">Next</button></div></div>';
+ document.body.appendChild(o);$('tcX').onclick=tourEnd;$('tcBack').onclick=()=>tourGo(tourIdx-1);$('tcNext').onclick=()=>tourGo(tourIdx+1);return o}
+function tourStart(id){const t=TOURS.find(x=>x.id===id);if(!t)return;$('tourPick').style.display='none';$('tourHint').style.display='none';if($('toolView').style.display==='none'&&typeof showTopTab==='function'){showTopTab('tool');setTimeout(()=>{try{resize()}catch(e){}},50)}tourCur=t;tourEls().style.display='block';tourGo(0);try{localStorage.setItem('ss_tour_seen','1')}catch(e){}}
+function tourEnd(){clearInterval(tourPoll);tourPoll=null;tourCur=null;const o=$('tourOv');if(o)o.style.display='none';toggleHamMenu(false)}
+function tourGo(i){const t=tourCur;if(!t)return;if(i<0)i=0;if(i>=t.steps.length){tourEnd();return}tourIdx=i;clearInterval(tourPoll);tourPoll=null;
+ const st=t.steps[i];if(!st.sel||!st.before||!st.before.toString().includes('tMenu'))toggleHamMenu(false);
+ try{st.before&&st.before()}catch(e){}let base;try{base=st.base?st.base():undefined}catch(e){}
+ setTimeout(()=>{tourPlace(st);
+  $('tcStep').textContent=`${t.title} · ${i+1} / ${t.steps.length}`;$('tcTitle').innerHTML=st.title;$('tcBody').innerHTML=st.body;
+  $('tcBack').disabled=i===0;$('tcNext').textContent=i===t.steps.length-1?'Finish':'Next';
+  const a=$('tcAct');if(st.action){a.style.display='';a.textContent=st.action.label;a.onclick=()=>{try{st.action.run()}catch(e){}setTimeout(()=>tourPlace(st),150)}}else a.style.display='none';
+  const tr=$('tcTry');tr.innerHTML=st.tryIt?'<span class="tcTag">Try it</span> waiting for you… or press Next':'';tr.className='';
+  if(st.wait){tourPoll=setInterval(()=>{let ok=false;try{ok=st.wait(base)}catch(e){}if(ok){clearInterval(tourPoll);tourPoll=null;tr.innerHTML='<span class="tcTag ok">✔ Done</span> press Next';$('tcNext').focus()}else tourPlace(st,true)},400)}},120)}
+function tourPlace(st,quiet){const spot=$('tourSpot'),card=$('tourCard');let el=st.sel?tq(st.sel):null;if(el&&st.hl){try{el=st.hl(el)||el}catch(e){}}
+ const ok=tVisible(el);if(ok&&!quiet){const pane=el.closest('.pane,aside,.mb,.scroll');if(pane)el.scrollIntoView({block:'nearest'})}
+ const W=window.innerWidth,H=window.innerHeight,cw=Math.min(340,W-24);card.style.width=cw+'px';
+ if(!ok){spot.style.display='none';card.style.left=Math.round((W-cw)/2)+'px';card.style.top=Math.round(H*.3)+'px';card.classList.add('tcCenter');
+  if(st.sel&&!quiet)$('tcBody').innerHTML=st.body+'<div class="sub" style="margin-top:6px">(This control is not on screen right now — it appears when the step above is done.)</div>';return}
+ card.classList.remove('tcCenter');const r=el.getBoundingClientRect(),p=6;spot.style.display='block';
+ Object.assign(spot.style,{left:(r.left-p)+'px',top:(r.top-p)+'px',width:(r.width+2*p)+'px',height:(r.height+2*p)+'px'});
+ const ch=card.offsetHeight||180;let x,y;
+ if(r.right+cw+20<W){x=r.right+14;y=r.top}else if(r.left-cw-20>0){x=r.left-cw-14;y=r.top}else{x=Math.min(W-cw-12,Math.max(12,r.left));y=r.bottom+14>H-ch?Math.max(12,r.top-ch-14):r.bottom+14}
+ y=Math.max(12,Math.min(H-ch-12,y));card.style.left=Math.round(x)+'px';card.style.top=Math.round(y)+'px'}
+window.addEventListener('resize',()=>{if(tourCur)tourPlace(tourCur.steps[tourIdx],true)});
+document.addEventListener('keydown',e=>{if(!tourCur)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tourEnd()}else if(e.key==='ArrowRight'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){tourGo(tourIdx+1)}else if(e.key==='ArrowLeft'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){tourGo(tourIdx-1)}},true);
+function tourPicker(){const m=$('tourPick');$('tourList').innerHTML=TOURS.map(t=>`<button class="tourItem" data-tour="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.sub)} · ${t.steps.length} steps</span></button>`).join('');
+ m.querySelectorAll('[data-tour]').forEach(b=>b.onclick=()=>tourStart(b.dataset.tour));m.style.display='flex';toggleHamMenu(false)}
+$('hmTours').onclick=tourPicker;$('tourPickClose').onclick=()=>{$('tourPick').style.display='none'};
+// first visit: offer the tour once (not inside an embedded preview that can't keep storage)
+setTimeout(()=>{let seen='1';try{seen=localStorage.getItem('ss_tour_seen')}catch(e){}if(seen)return;const b=$('tourHint');if(b)b.style.display='flex'},1500);
+$('tourHintGo').onclick=()=>{$('tourHint').style.display='none';tourStart('ui')};
+$('tourHintNo').onclick=()=>{$('tourHint').style.display='none';try{localStorage.setItem('ss_tour_seen','1')}catch(e){}};
 
 // ========================================================================
 // V15.1: Plan assistant (Advanced) -- trace the plan image with plain image processing (no AI),
