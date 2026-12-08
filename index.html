@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.8</title>
+<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.9</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -78,6 +78,7 @@ header,#floorbar,nav,aside,footer,.mdl,.docWrap,#consolePanel,#paPanel,#view3dBa
 .tourItem span{font-size:12px;color:var(--mut)}
 #phoneNote{position:fixed;left:8px;right:8px;top:8px;display:none;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--acc);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:57;font-size:22px}
 #asBanner{position:fixed;left:50%;top:96px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--acc);border-radius:10px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:56;font-size:13px}
+#pPr [data-pt].on{background:var(--acc);color:#111;border-color:var(--acc)}
 #tourHint{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:55;font-size:13px}
 /* V16.1: a floating pane hides its splitter (it has no docked column to resize), and the
    collapse button MINIMISES it in place to its title bar instead of docking it. */
@@ -422,7 +423,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.8</i></div>
+ <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.9</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -693,7 +694,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <aside>
  <div id="dragSide" class="floatHandle" title="Drag to move (while floating)"><button id="bCollapseSide" class="tog" title="Collapse the property pane">▶</button><span>⠿ Properties</span><button id="bFloatSide" class="tog" title="Float the property pane">⧉</button></div>
- <div class="tabs"><div data-p="pP" class="on">Program</div><div data-p="pZ">Zones</div><div data-p="pF">Flow</div><div data-p="pSyn" title="Space syntax: room graph (convex map + outside node), visibility (VGA) and agents, axial and angular segment map">Syntax</div><div data-p="pS">Properties</div><div data-p="pL" title="Lobby flow: gates, queues, tailgating, simulation">Lobby</div><div data-p="pC">Comments</div></div>
+ <div class="tabs"><div data-p="pP" class="on">Program</div><div data-p="pZ">Zones</div><div data-p="pF">Flow</div><div data-p="pSyn" title="Space syntax: room graph (convex map + outside node), visibility (VGA) and agents, axial and angular segment map">Syntax</div><div data-p="pS">Properties</div><div data-p="pPr" title="Presentation look: zone types, hatches, annotations, title block, area summary">Present</div><div data-p="pL" title="Lobby flow: gates, queues, tailgating, simulation">Lobby</div><div data-p="pC">Comments</div></div>
  <div class="pane on" id="pP">
   <div class="box" id="progEmpty"><h4>Space program</h4>Import a CSV / Excel file or paste rows straight from Excel.<br><br><button class="pri" onclick="openImport()" style="width:100%">Import space program</button>
    <button id="bLibrary1" onclick="openLibrary()" style="width:100%;margin-top:6px">📚 Add from Library (Residential / Office)</button>
@@ -785,6 +786,54 @@ input[type=date],input[type=time]{color-scheme:dark}
    <button id="bAxCsv" style="width:100%;margin-top:6px">&#10515; Lines + segments CSV</button>
   </div>
   <div class="box"><div id="ssLegend"></div><button id="bSsClear" style="width:100%;margin-top:8px">Clear analysis</button></div>
+ </div>
+ <div class="pane" id="pPr">
+  <div class="box"><h4>Presentation look</h4>
+   <div class="sub">Turns the live plan into a presentation sheet: zones coloured by <b>zone type</b>, hatches, icons and italic labels, a faded grey base plan, a title block and an area-summary panel. Keep editing as normal — everything updates live.</div>
+   <label style="margin-top:8px;font-size:13px"><input type="checkbox" id="prOn"> <b>Presentation look on</b></label>
+   <div class="row"><div><label>Zone colour strength</label><input type="range" id="prZoneOp" min="0.15" max="1" step="0.05"></div><div><label>Base plan</label><input type="range" id="prPlanOp" min="0" max="1" step="0.05"></div></div>
+   <label><input type="checkbox" id="prGrey"> Grey, faded base plan</label>
+   <label><input type="checkbox" id="prPaper"> White paper background</label>
+   <label><input type="checkbox" id="prRings"> Show circulation buffers</label>
+   <div class="row"><div><label>Zone labels</label><select id="prLabel"><option value="name">Name</option><option value="namearea">Name + area</option><option value="none">None</option></select></div></div>
+  </div>
+  <div class="box"><h4>Zone types <span class="sub">(this project)</span></h4>
+   <div class="sub">Your colour key for this project. Select zones on the plan, then click a type's <b>Assign</b> to give them that type. Every zone of a type takes its colour.</div>
+   <div id="prTypes" style="margin-top:6px"></div>
+   <div class="row" style="margin-top:6px"><button id="prAddType" style="flex:1">+ Add type</button><button id="prDefTypes" style="flex:1" title="Individual, Community, Customer, Collaboration, Support">Use sheet defaults</button></div>
+  </div>
+  <div class="box"><h4>Selected zones</h4>
+   <div id="prSelInfo" class="sub">Select one or more zones on the plan.</div>
+   <div class="row"><div><label>Type</label><select id="prZType"></select></div><div><label>Fill</label><select id="prZStyle"><option value="solid">Solid</option><option value="hatch">Hatch</option><option value="cross">Cross-hatch</option><option value="dashed">Dashed outline</option></select></div></div>
+   <div class="row"><div><label>Icon</label><select id="prZIcon"><option value="">None</option><option>☕</option><option>👥</option><option>🖐</option><option>🎤</option><option>💻</option><option>🍽</option><option>🛋</option><option>📞</option><option>🧘</option><option>📦</option><option>🚻</option><option>⭐</option><option>🎯</option><option>🌳</option><option>🛡</option><option>🏃</option></select></div><div><label title="Shown in the summary's Qty column, e.g. 300 P or ~50 S">Capacity</label><input id="prZCap" placeholder="e.g. 300 P"></div></div>
+   <label><input type="checkbox" id="prZSum"> Show in the area summary</label>
+  </div>
+  <div class="box"><h4>Annotate</h4>
+   <div class="sub">Pick a tool, then click on the plan. Arrows: click points along the path, double-click (or Enter) to finish. Callouts: click the thing, then where the text goes. <b>Esc</b> stops the tool.</div>
+   <div class="prTools" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+    <button data-pt="arrow">➝ Flow arrow</button><button data-pt="arrow2">↔ Two-way arrow</button>
+    <button data-pt="dot">🔴 Access point</button><button data-pt="tree">🌳 Tree</button>
+    <button data-pt="callout">💬 Callout</button><button data-pt="warn">⚠ Warning</button>
+    <button data-pt="edit">✋ Select / move</button><button id="prDelAnn">🗑 Delete</button>
+   </div>
+   <div class="row" style="margin-top:8px"><div><label>Colour</label><input type="color" id="prAnnCol"></div><div><label>Tree size (m)</label><input type="number" id="prTreeR" min="0.3" step="0.5"></div></div>
+   <label><input type="checkbox" id="prDashed"> Dashed arrows</label>
+   <div id="prAnnEd" style="display:none;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)">
+    <label>Bold lead</label><input id="prLead" placeholder="e.g. A continuous glass partition">
+    <label>Text</label><textarea id="prText" rows="3" style="width:100%" placeholder="separates customer spaces from the atrium…"></textarea>
+   </div>
+  </div>
+  <div class="box"><h4>Sheet</h4>
+   <label><input type="checkbox" id="prShowTitle"> Title block</label>
+   <div class="row"><div><label>Title</label><input id="prTitle" placeholder="Level 01"></div><div style="flex:0 0 60px"><label>Colour</label><input type="color" id="prTitleCol"></div></div>
+   <label>Subtitle</label><input id="prSub" placeholder="Amenity floor – Customer spaces + Grandstand">
+   <label style="margin-top:8px"><input type="checkbox" id="prShowPanel"> Area summary panel</label>
+   <label>Panel heading</label><input id="prHead" placeholder="Area summary">
+   <label title="{total} = sum of the zones listed below">Highlight line <span class="sub">({total} = total area)</span></label><input id="prHi" placeholder="Level 1 : Customer spaces = {total}">
+   <label>Note 💡</label><textarea id="prNote" rows="3" style="width:100%" placeholder="Design rationale…"></textarea>
+   <label><input type="checkbox" id="prShowLegend"> Zones legend in the panel</label>
+   <button class="pri" id="prExport" style="width:100%;margin-top:8px">⤓ Export sheet as PNG</button>
+  </div>
  </div>
  <div class="pane" id="pL">
   <div class="box"><h4>Lobby flow · arrival demand</h4>
@@ -1467,6 +1516,7 @@ input[type=date],input[type=time]{color-scheme:dark}
  <section class="docCard" id="docNew">
   <h2>What's new</h2>
   <ul>
+   <li><b>v16.9</b> — <b>Presentation look</b> (new <b>Present</b> tab): live presentation sheet with per-project zone types and colours, hatch / cross-hatch / dashed zones, icons, italic labels, faded grey base plan on white paper, flow arrows, access points, trees, callouts and warning callouts, a title block and a live area-summary panel with note and legend; PNG export. New tour <b>6 · Presentation look</b>.</li>
    <li><b>v16.8</b> — <b>Interface size</b> for big and high-resolution screens: automatic sizing (1920 × 1080 = 100%, 2560 × 1440 ≈ 135%, 4K up to 175%), manual − / + / Auto in ☰ → View or Ctrl+Alt+= / - / 0; plan labels grow too; sharp drawing on Retina / 4K screens.</li>
    <li><b>v16.7</b> — Privacy line in the status bar: “Your work is saved only in this browser on your computer. It never leaves your device unless you use a Cloud account, an AI feature or the address lookup.” Click it for the Privacy &amp; data section. New <i>Devices &amp; browsers</i> section; a one-time note on phones that the app is built for a laptop or tablet.</li>
    <li><b>v16.6</b> — Guided tours renamed and extended: tour 1 is now <i>Get to know Zoning Studio</i> and covers saving, autosave, settings and API keys; new tour <b>5 · Space syntax</b>. The saved project file is now <code>zoning_studio_project.json</code>; browser storage keys use the Zoning Studio prefix (old values are copied across automatically). Fixed: the zone table in the Syntax tab was squeezed to zero height and did not show.</li>
@@ -1486,7 +1536,7 @@ input[type=date],input[type=time]{color-scheme:dark}
    <div class="docTile"><b>Top bar</b><span><b>📂 Floor plan</b> (image, PDF, DXF, DWG) · <b>📋 Space program</b> · <b>☁ Cloud</b> · <b>Units</b> SF / m² · the <b>Scale</b> pill (red = not set) · Undo / Redo · <b>☰ menu</b> (save, open, versions, CAD import, export, plan assistant, daylight, console, settings, guided tours).</span></div>
    <div class="docTile"><b>Floor bar</b><span>One tab per floor. <b>+ Floor</b> adds one; <b>Delete floor</b> removes the open one.</span></div>
    <div class="docTile"><b>Left — Tools</b><span>Move / Select / Rotate · zone tools (Zone, RRect, Polygon, Ngon, Circle, Freehand, Boundary, Trace boundary) · Wall, Door, Window, Stairs · Equip (security) · Furniture · Pen, Marker, Text, Comment · Measure, DimChain, Scale · Pan · Copy, Delete, Fit. A small triangle on a button means more tools are grouped under it.</span></div>
-   <div class="docTile"><b>Right — Properties</b><span>Tabs: <b>Program</b> (space program and auto-layout), <b>Zones</b> (area by function), <b>Flow</b> (adjacency), <b>Syntax</b> (space syntax), <b>Properties</b> (the selected object, layers and display), <b>Lobby</b> (lobby flow), <b>Comments</b>.</span></div>
+   <div class="docTile"><b>Right — Properties</b><span>Tabs: <b>Present</b> (presentation look), <b>Program</b> (space program and auto-layout), <b>Zones</b> (area by function), <b>Flow</b> (adjacency), <b>Syntax</b> (space syntax), <b>Properties</b> (the selected object, layers and display), <b>Lobby</b> (lobby flow), <b>Comments</b>.</span></div>
    <div class="docTile"><b>Canvas</b><span>Your plan. North arrow, scale bar, axis gizmo and the 2D/3D switch float over it; each has a ⚙ for position lock and size.</span></div>
    <div class="docTile"><b>Status bar</b><span>Scale, zoom, an AutoCAD-style command line, and a hint for the active tool.</span></div>
   </div>
@@ -1543,6 +1593,20 @@ input[type=date],input[type=time]{color-scheme:dark}
   </ul>
  </section>
 
+
+ <section class="docCard" id="docPresent">
+  <h2>Presentation look (Present tab)</h2>
+  <p>Turns the live plan into a presentation sheet while you keep editing — like a level plan from a design deck.</p>
+  <ol class="docSteps">
+   <li><b>Presentation look on</b>: white paper, faded grey base plan, pastel zone colours, italic labels. Sliders for colour strength and base-plan fade; options for paper, circulation buffers and label style.</li>
+   <li><b>Zone types</b> (per project): your colour key — e.g. Individual, Community, Customer, Collaboration, Support (<i>Use sheet defaults</i>) or your own. Rename or recolour a type and every zone of that type updates on every floor. Select zones and click <b>Assign</b>.</li>
+   <li><b>Selected zones</b>: type, fill (solid, hatch, cross-hatch, dashed outline), an icon, a capacity for the summary (e.g. <i>300 P</i>, <i>~50 S</i>) and whether the zone is listed in the summary.</li>
+   <li><b>Annotate</b>: flow arrows and two-way arrows (click points, double-click to finish; dashed or solid; curves follow the points), red access points, trees, callouts with a curved leader and a bold lead line, and red warning callouts. <b>✋ Select / move</b> drags them or their points; <kbd>Delete</kbd> removes; undo works.</li>
+   <li><b>Sheet</b>: title block (level tag in your colour + subtitle) and the area-summary panel — heading, highlight line (<code>{total}</code> = live total area), a live table of zones (space · qty · area), a 💡 note and the zones legend.</li>
+   <li><b>⤓ Export sheet as PNG</b> saves exactly what you see.</li>
+  </ol>
+  <p class="docMut">Zone types are stored in the project file. Title, panel text and annotations are per floor. The switch itself is a view setting, remembered in this browser.</p>
+ </section>
  <section class="docCard" id="docSyntax">
   <h2>Space syntax (Syntax tab)</h2>
   <ul>
@@ -1600,12 +1664,13 @@ input[type=date],input[type=time]{color-scheme:dark}
  </section>
  <section class="docCard" id="docTours">
   <h2>Guided tours</h2>
-  <p>Open <b>☰ → 🎓 Guided tours</b> — five tours. Each tour highlights the real control and explains it; use <b>Next</b>, <b>Back</b> or <b>Esc</b> to leave. Steps marked <i>Try it</i> wait until you do the action (or press Next to skip).</p>
+  <p>Open <b>☰ → 🎓 Guided tours</b> — six tours. Each tour highlights the real control and explains it; use <b>Next</b>, <b>Back</b> or <b>Esc</b> to leave. Steps marked <i>Try it</i> wait until you do the action (or press Next to skip).</p>
   <div class="docGrid">
    <div class="docTile"><b>1 · Get to know Zoning Studio</b><span>Top bar, menu, floor bar, tools, properties tabs, canvas, saving and autosave, settings and API keys, status bar.</span></div>
    <div class="docTile"><b>2 · Your first floor plan</b><span>Upload a plan, set the scale, north and units, draw and name your first zone, set circulation.</span></div>
    <div class="docTile"><b>3 · From space program to layout</b><span>Import, map Excel columns, choose a shape, generate the first pass, then lock area/position, group and transform.</span></div>
    <div class="docTile"><b>4 · Lobby flow &amp; security</b><span>Place turnstiles and screening, size the gate line and queue, tailgating, run the simulation.</span></div>
+   <div class="docTile"><b>6 · Presentation look</b><span>Switch on, zone types, styles, icons and capacity, annotations, title block, area summary, export.</span></div>
    <div class="docTile"><b>5 · Space syntax</b><span>Entrance and outside node, room graph and readings, justified graph, visibility (VGA), agents, isovist, axial and segment map.</span></div>
   </div>
  </section>
@@ -2836,7 +2901,7 @@ function getHatch(g,kind,color){const key=kind+color;if(hatchCache[key])return h
 function zoneLockBadge(o,k){const b=bbox(o),r=9/k;return{x:b.x+b.w-r-3/k,y:b.y+r+3/k,r}}
 function posLockBadge(o,k){const b=bbox(o),r=9/k;return{x:b.x+b.w-r*3-6/k,y:b.y+r+3/k,r}}
 function drawObj(o,g,k){g.save();
- if(isZone(o)){const p=pts(o);g.beginPath();if(o.type==='circle')g.arc(o.x,o.y,o.r,0,Math.PI*2);else p.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();
+ if(isZone(o)){const p=pts(o);if(typeof presOn!=='undefined'&&presOn){drawZonePres(o,g,k,p)}else{g.beginPath();if(o.type==='circle')g.arc(o.x,o.y,o.r,0,Math.PI*2);else p.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();
   g.fillStyle=rgba(o.fill,o.op);g.fill();g.lineWidth=1.3/k;g.strokeStyle=o.stroke;g.stroke();
   if(o.cordon){g.save();g.beginPath();if(o.type==='circle')g.arc(o.x,o.y,o.r,0,Math.PI*2);else p.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.clip();
    const cb=bbox(o);g.strokeStyle='rgba(120,120,120,.55)';g.lineWidth=1/k;
@@ -2856,7 +2921,7 @@ function drawObj(o,g,k){g.save();
    let ly=top+lh*0.85;g.fillStyle='#111';g.fillText(nameLbl,c.x,ly);ly+=lh;
    g.font=`${fs}px Segoe UI`;g.fillStyle='#555';
    areaLines.forEach(t=>{g.fillText(t,c.x,ly);ly+=lh});
-   if(o.cat){g.font=`${fs*.82}px Segoe UI`;g.fillStyle='#8a6a3a';g.fillText(o.cat,c.x,ly)}}
+   if(o.cat){g.font=`${fs*.82}px Segoe UI`;g.fillStyle='#8a6a3a';g.fillText(o.cat,c.x,ly)}}}
   if(sels.length===1&&sels.includes(o)){const bdg=zoneLockBadge(o,k);g.beginPath();g.arc(bdg.x,bdg.y,bdg.r,0,Math.PI*2);
    g.fillStyle=o.locked?'#c99a5c':'rgba(255,255,255,.82)';g.fill();
    g.lineWidth=1/k;g.strokeStyle=o.locked?'#8a6a3a':'#999';g.stroke();
@@ -3450,14 +3515,14 @@ function drawSunCompass(g){const info=sunInfo();if(!info)return;
  g.fillStyle=info.alt>0?'#f5a623':'#9aa0a6';g.beginPath();g.arc(0,-r*0.65,5,0,Math.PI*2);g.fill();
  g.restore();g.fillStyle='#222';g.font='600 10px Segoe UI';g.textAlign='center';g.fillText((info.alt>0?'☀ ':'— ')+info.alt.toFixed(0)+'°',cx,cy+r+18);g.textAlign='left'}
 function draw(){if(mode3D){const b=$('multiSelBar');if(b)b.classList.remove('show');draw3D();return}
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#303030';ctx.fillRect(0,0,cvW,cvH);
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=(typeof presOn!=='undefined'&&presOn&&presS().paper)?'#ffffff':'#303030';ctx.fillRect(0,0,cvW,cvH);
  ctx.setTransform(view.k,0,0,view.k,view.x,view.y);
- if(img.complete&&img.width){ctx.fillStyle='#fff';ctx.fillRect(0,0,img.width,img.height);if($('iBase').checked){ctx.globalAlpha=+$('iBOp').value;ctx.drawImage(img,0,0);ctx.globalAlpha=1}}
+ if(img.complete&&img.width){ctx.fillStyle='#fff';ctx.fillRect(0,0,img.width,img.height);if($('iBase').checked){const pr=typeof presOn!=='undefined'&&presOn,PP=pr?presS():null;ctx.globalAlpha=pr?PP.planOp:+$('iBOp').value;if(pr&&PP.grey)ctx.filter='grayscale(1) contrast(.85) brightness(1.08)';ctx.drawImage(img,0,0);ctx.filter='none';ctx.globalAlpha=1}}
  const kL=view.k/(window.UIS||1);
  drawColGrid(ctx,kL);
  drawGridLines(ctx,kL);
- drawCircRings(ctx,kL);
- S.objs.forEach(o=>{if(layerVisible(o))drawObj(o,ctx,kL)});drawUnits(ctx,kL);if(typeof drawSyntax==='function')drawSyntax(ctx,kL);if(typeof drawLobby==='function')drawLobby(ctx,kL);if(typeof drawPlanIssues==='function')drawPlanIssues(ctx,kL);drawTouchingSeams(ctx,kL);drawMergeSplash(ctx,kL);drawColumns(ctx,kL);drawBound(ctx,kL);drawFlows(ctx,kL);drawDayShadows(ctx,kL);drawEnvelope(ctx,kL);
+ if(!(typeof presOn!=='undefined'&&presOn&&!presS().rings))drawCircRings(ctx,kL);
+ S.objs.forEach(o=>{if(layerVisible(o))drawObj(o,ctx,kL)});drawUnits(ctx,kL);if(typeof drawSyntax==='function')drawSyntax(ctx,kL);if(typeof drawLobby==='function')drawLobby(ctx,kL);if(typeof drawPlanIssues==='function')drawPlanIssues(ctx,kL);drawTouchingSeams(ctx,kL);drawMergeSplash(ctx,kL);drawColumns(ctx,kL);drawBound(ctx,kL);drawFlows(ctx,kL);drawDayShadows(ctx,kL);drawEnvelope(ctx,kL);if(typeof drawPresAnn==='function')drawPresAnn(ctx,kL);
  sels.forEach((o,i)=>{const b=bbox(o),pd=4/view.k;ctx.setLineDash([6/view.k,4/view.k]);ctx.strokeStyle=i===sels.length-1?'#d35400':'#f0b27a';ctx.lineWidth=2/view.k;ctx.strokeRect(b.x-pd,b.y-pd,b.w+2*pd,b.h+2*pd);ctx.setLineDash([]);
   // Task #127: 8 Photoshop-style handles (corners + edge midpoints) instead of the old lone
   // tl corner square -- small squares on corners, small diamonds on edge midpoints.
@@ -3546,7 +3611,7 @@ function draw(){if(mode3D){const b=$('multiSelBar');if(b)b.classList.remove('sho
   else{drawObj(draft,ctx,view.k);drawDraftDims(draft,ctx,view.k)}}
  // V13: Legend / Overall USF/USM moved off the canvas into the dockable #metricsPanel (see
  // renderMetricsPanel, called from sync()) -- no longer painted as pixels here.
- scaleBar();if($('iNorth').checked)drawNorth(ctx);if($('iDayOn').checked)drawSunCompass(ctx);
+ if(typeof drawPresFrame==='function')drawPresFrame(ctx);scaleBar();if($('iNorth').checked)drawNorth(ctx);if($('iDayOn').checked)drawSunCompass(ctx);
  if(typeof drawRemoteCursors==='function')drawRemoteCursors(ctx);
  $('fZoom').textContent=`Zoom ${Math.round(view.k*100)}%`;
  $('alignbar').style.display=sels.length>1?'flex':'none';$('selN').textContent=sels.length+' selected';
@@ -7130,7 +7195,7 @@ function ssRenderLegend(){const el=$('ssLegend');if(!el)return;
  const d=met==='depth'||met==='conn'||met==='thru'?0:met==='walk'||met==='iso'?1:2,u=met==='walk'?' m':met==='iso'?' m²':met==='agent'?' (log)':'';
  el.innerHTML=`<div class="sub" style="margin-bottom:4px">${esc(name)}${useV?' (heatmap)':''}</div><div style="height:10px;border-radius:5px;background:linear-gradient(90deg,${SS_PAL[0]},${SS_PAL[8]},${SS_PAL[16]},${SS_PAL[24]},${SS_PAL[32]})"></div>`+
   `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px"><span>${inv?ssFmt(hi,d)+u+(met==='walk'?' (far)':' (deep)'):ssFmt(lo,d)+u+' (low)'}</span><span>${inv?ssFmt(lo,d)+u+(met==='walk'?' (near)':' (shallow)'):ssFmt(hi,d)+u+' (high)'}</span></div>`}
-function ssOnSync(){if(typeof lfRender==='function'&&$('pL')&&$('pL').classList.contains('on'))lfRender();if(!$('pSyn'))return;if($('pSyn').classList.contains('on'))ssRenderEntry();
+function ssOnSync(){if(typeof prRender==='function'&&$('pPr')&&$('pPr').classList.contains('on'))prRender();if(typeof lfRender==='function'&&$('pL')&&$('pL').classList.contains('on'))lfRender();if(!$('pSyn'))return;if($('pSyn').classList.contains('on'))ssRenderEntry();
  const hasA=typeof ssAxial!=='undefined'&&ssAxial;if(!ssGraph&&!ssVga&&!hasA)return;const sig=ssSig(),g0=ssStale.graph,v0=ssStale.vga,a0=ssStale.ax;
  if(ssGraph)ssStale.graph=ssGraph.sig!==sig;if(ssVga)ssStale.vga=ssVga.sig!==sig;if(hasA)ssStale.ax=ssAxial.sig!==sig;
  if(g0!==ssStale.graph||v0!==ssStale.vga||a0!==ssStale.ax)ssRenderPanel()}
@@ -7669,6 +7734,7 @@ const tGroupOpen=id=>()=>{const g=$(id);if(g)g.classList.remove('collapsed')};
 const tMenu=()=>{setTimeout(()=>toggleHamMenu(true),0)};
 const tTool=t=>()=>{const b=document.querySelector(`nav [data-t="${t}"]`);return tVisible(b)?b:(b&&b.closest('.toolgrp'))||b};
 const tSyn=()=>{tTab('pSyn')();if(typeof ssRenderPanel==='function')ssRenderPanel()};
+const tPres=()=>{tTab('pPr')();if(typeof prRender==='function')prRender()};
 const tLobby=()=>{tTab('pL')();if(typeof lfRender==='function')lfRender()};
 const tZones=()=>S.objs.filter(o=>isZone(o)&&layerVisible(o));
 const tSelZone=()=>{const z=tZones();if(z.length){sels=[z[z.length-1]];loadSel();sync()}};
@@ -7697,7 +7763,7 @@ const TOURS=[
  {sel:'nav [data-grp="measure"]',title:'Measure and scale',body:'<b>Measure</b>, <b>DimChain</b> for strings of dimensions, and <b>Scale</b> to calibrate the plan.'},
  {sel:'#bFit',title:'Copy, Delete, Fit',body:'Duplicate or delete the selection. <b>Fit</b> (<kbd>F</kbd>) zooms to the whole plan.'},
  {sel:'#dragNav',title:'Panel buttons',body:'<b>◀</b> collapses the tool panel; <b>⧉</b> floats it over the canvas. A floating panel gets <b>–</b> to minimise it to its title bar.'},
- {sel:'aside .tabs',before:tTab('pP'),title:'Properties (right)',body:'<b>Program</b> space program · <b>Zones</b> area by function · <b>Flow</b> adjacency · <b>Syntax</b> space syntax · <b>Properties</b> the selected object and display settings · <b>Lobby</b> gates and queues · <b>Comments</b>.'},
+ {sel:'aside .tabs',before:tTab('pP'),title:'Properties (right)',body:'<b>Present</b> presentation look · <b>Program</b> space program · <b>Zones</b> area by function · <b>Flow</b> adjacency · <b>Syntax</b> space syntax · <b>Properties</b> the selected object and display settings · <b>Lobby</b> gates and queues · <b>Comments</b>.'},
  {sel:'#dragSide',title:'Move, minimise, resize',body:'Same buttons as the tool panel. Float it with <b>⧉</b>, drag the title bar, minimise with <b>–</b>, and drag the bottom-right corner to resize.'},
  {sel:'#cvw',title:'The canvas',body:'Your plan. Wheel to zoom, hold <kbd>Space</kbd> and drag to pan. The north arrow, scale bar, axis gizmo and 2D/3D switch float on top — each has a ⚙ for lock and size.'},
  {sel:'#bSave',before:tMenu,title:'Save your work',body:'<b>💾 Save</b> downloads <code>zoning_studio_project.json</code> — the copy you keep, share or archive. <b>📂 Open</b> loads it back.'},
@@ -7757,6 +7823,19 @@ const TOURS=[
  {sel:'#lfShowLos',before:tLobby,hl:el=>el.closest('label'),title:'11. Crowding map',body:'Shows the worst crowding (30-second average) as Fruin LOS colours. The table above gives waits, the peak queue, tailgate attempts and anyone left queuing outside.'},
  {sel:'#lfSrc',before:tLobby,hl:el=>el.closest('.box'),title:'12. Data and assumptions',body:'Every default has a source or a stated assumption. Check them against your project and change any input.'},
  {title:'Done',body:'You sized the gate line, the queue and the tailgating risk, and tested them with a simulation. Next: <b>5 · Space syntax</b>. All tours: <b>☰ → 🎓 Guided tours</b>.'}]},
+{id:'present',title:'6 · Presentation look',sub:'Zone types, hatches, icons, annotations, title block, area summary, PNG',steps:[
+ {title:'Presentation look',body:'Turn your live plan into a presentation sheet — zones coloured by type, hatches, icons, flow arrows, callouts, a title block and an area summary — while you keep editing. This tour uses the <b>Present</b> tab.'},
+ {sel:'#prOn',before:tPres,hl:el=>el.closest('label'),title:'1. Switch it on',body:'Tick <b>Presentation look on</b>. The plan gets a white paper background, a faded grey base plan, pastel zone colours and italic labels. Untick to go back to the working view — nothing is lost.',wait:()=>presOn,tryIt:true},
+ {sel:'#prZoneOp',before:tPres,hl:el=>el.closest('.row'),title:'2. Strength and base plan',body:'Set how strong the zone colours are and how much of the base plan shows. Below: grey base plan, white paper, circulation buffers and the label style (name, name + area, none).'},
+ {sel:'#prTypes',before:tPres,hl:el=>el.closest('.box'),title:'3. Zone types',body:'Your colour key for <b>this project</b> — Individual, Community, Customer, … or your own. Change a colour or a name and every zone of that type updates, on every floor.'},
+ {sel:'#prDefTypes',before:tPres,title:'Start from the sheet defaults',body:'Adds Individual (blue), Community (orange), Customer (magenta), Collaboration (lime) and Support (grey). Edit or add types as the project needs.'},
+ {sel:'#prZType',before:()=>{tSelZone();tPres()},hl:el=>el.closest('.box'),title:'4. Style the selected zones',body:'Select zones on the plan, then set their <b>type</b> (or click <b>Assign</b> on a type above), their <b>fill</b> — solid, hatch, cross-hatch for flexible or event space, dashed outline — an <b>icon</b>, and a <b>capacity</b> like <i>300 P</i> or <i>~50 S</i> for the summary.'},
+ {sel:'#pPr .prTools',before:tPres,title:'5. Annotate',body:'<b>Flow arrow</b> / <b>two-way arrow</b>: click points along the route, double-click to finish (curves follow your points). <b>Access point</b>: red dot. <b>Tree</b>: landscape. <b>Callout</b>: click the thing, then where the text goes, and type a bold lead and text. <b>Warning</b>: red callout for impacts like "Loss of 56 café seats".'},
+ {sel:'#pPr [data-pt="edit"]',before:tPres,title:'Move and delete',body:'<b>✋ Select / move</b>: drag an annotation, or one of its points. Press <kbd>Delete</kbd> to remove it. Undo works as usual.'},
+ {sel:'#prShowTitle',before:tPres,hl:el=>el.closest('.box'),title:'6. The sheet',body:'<b>Title block</b> (level tag + subtitle) and the <b>area summary panel</b>: heading, highlight line, a live table of your zones (space, qty, area), a 💡 note and the zones legend.'},
+ {sel:'#prHi',before:tPres,title:'Live total',body:'Type <code>{total}</code> in the highlight line and it shows the total area of the zones in the table, in your units — it updates as you draw.'},
+ {sel:'#prExport',before:tPres,title:'7. Export',body:'Saves the sheet exactly as you see it — plan, annotations, title block and panel — as a PNG.'},
+ {title:'Done',body:'Your plan is now a live presentation sheet. Zone types are saved with the project, so each project can have its own colour key.'}]},
 {id:'syntax',title:'5 · Space syntax',sub:'Room graph, readings, visibility (VGA), agents, axial & segment map',steps:[
  {title:'Space syntax',body:'Space syntax scores how a layout works for people: how easy each room is to reach, what can be seen from where, and which routes carry movement. Draw zones with walls and doors first (tour 2). This tour uses the <b>Syntax</b> tab.'},
  {sel:'#ssEntry',before:tSyn,hl:el=>el.closest('.row'),title:'1. Entrance',body:'Depth is counted from the entrance. <b>Auto</b> uses the zone with an exterior door (a door with a zone on one side only), else the largest zone. Pick one here to override it.'},
@@ -7775,7 +7854,7 @@ const TOURS=[
  {sel:'#bAxRun',before:tSyn,title:'14. Axial map',body:'Finds the fewest straight lines that pass through every zone and connection, then scores them: axial integration, connectivity, choice.',wait:()=>!!(typeof ssAxial!=='undefined'&&ssAxial),tryIt:true},
  {sel:'#axMetric',before:tSyn,title:'15. Segment analysis',body:'The <b>NAIN</b> and <b>NACH</b> options cut the lines where they cross and count how much people must turn — the best predictor of which routes they actually use.'},
  {sel:'#ssLegend',before:tSyn,hl:el=>el.closest('.box'),title:'16. Colour key and clear',body:'The key for whatever is shown on the plan. <b>Clear analysis</b> removes all results; nothing here changes your drawing.'},
- {title:'Done',body:'You can now score a layout for reach, visibility and movement. Use the readings to compare design options.'}]}];
+ {title:'Done',body:'You can now score a layout for reach, visibility and movement. Use the readings to compare design options. Next: <b>6 · Presentation look</b>.'}]}];
 let tourCur=null,tourIdx=0,tourPoll=null;
 function tourEls(){let o=$('tourOv');if(o)return o;o=document.createElement('div');o.id='tourOv';
  o.innerHTML='<div id="tourSpot"></div><div id="tourCard" role="dialog" aria-live="polite"><div class="tcHead"><span id="tcStep"></span><button id="tcX" title="Leave the tour (Esc)">✕</button></div><h4 id="tcTitle"></h4><div id="tcBody"></div><div id="tcTry"></div><div class="tcBtns"><button id="tcBack">Back</button><button id="tcAct" style="display:none"></button><button class="pri" id="tcNext">Next</button></div></div>';
@@ -7803,7 +7882,7 @@ function tourPlace(st,quiet){const spot=$('tourSpot'),card=$('tourCard');let el=
  y=Math.max(12,Math.min(H-ch-12,y));card.style.left=Math.round(x/zf)+'px';card.style.top=Math.round(y/zf)+'px'}
 window.addEventListener('resize',()=>{if(tourCur)tourPlace(tourCur.steps[tourIdx],true)});
 document.addEventListener('keydown',e=>{if(!tourCur)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tourEnd()}else if(e.key==='ArrowRight'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){tourGo(tourIdx+1)}else if(e.key==='ArrowLeft'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){tourGo(tourIdx-1)}},true);
-function tourPicker(){const m=$('tourPick');$('tourList').innerHTML=TOURS.map(t=>`<button class="tourItem" data-tour="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.sub)} · ${t.steps.length} steps</span></button>`).join('');
+function tourPicker(){const m=$('tourPick');$('tourList').innerHTML=TOURS.slice().sort((a,b)=>parseInt(a.title)-parseInt(b.title)).map(t=>`<button class="tourItem" data-tour="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.sub)} · ${t.steps.length} steps</span></button>`).join('');
  m.querySelectorAll('[data-tour]').forEach(b=>b.onclick=()=>tourStart(b.dataset.tour));m.style.display='flex';toggleHamMenu(false)}
 $('hmTours').onclick=tourPicker;$('tourPickClose').onclick=()=>{$('tourPick').style.display='none'};
 // first visit: offer the tour once (not inside an embedded preview that can't keep storage)
@@ -7878,6 +7957,165 @@ window.addEventListener('resize',()=>{if(uiPref==='auto')uiApply()});
 // moving the window to a screen with another pixel density re-sizes the canvas backing store
 (function watchDpr(){try{const m=matchMedia(`(resolution: ${window.devicePixelRatio||1}dppx)`);m.addEventListener('change',()=>{try{resize()}catch(e){}watchDpr()},{once:true})}catch(e){}})();
 uiApply();
+// ========================================================================
+// V16.9: Presentation look (live). Data:
+//  S.ztypes  [{id,name,color}]  -- the project's zone types; kept identical on every floor
+//  S.pres    per-floor sheet settings (title, subtitle, panel text, opacities, label mode)
+//  S.ann     per-floor annotations [{id,k:'arrow'|'dot'|'callout'|'warn'|'tree',pts,heads,dashed,color,lead,text,r}]
+//  zone      .ztype .zstyle(solid|hatch|cross|dashed) .zicon .zcap .zhide
+// presOn is a view switch (saved per browser). Annotations live outside S.objs so they never get
+// in the way of normal selecting/editing; they are picked only with the Present tab's tools.
+// ========================================================================
+var presOn=false,presTool=null,presDraft=null,presSel=null,presDrag=null,ZT_LAST=null;
+try{presOn=localStorage.getItem('zsPresOn')==='1'}catch(e){}
+const PR_DEF_TYPES=[['Individual','#6aa9ff'],['Community','#ff8c1a'],['Customer','#ff2fb0'],['Collaboration','#a8d82c'],['Support','#b3b3b3']];
+const prUid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function presS(){const P=S.pres=S.pres||{};const fl=(floors[curFloor]&&floors[curFloor].name)||'Level 1';
+ const d={paper:true,rings:false,title:fl,sub:'',titleCol:'#6c63ff',heading:'Area summary',hi:fl+' : {total}',note:'',showTitle:true,showPanel:true,showLegend:true,grey:true,planOp:.45,zoneOp:.55,label:'name',annCol:'#111111',treeR:1.5,dashed:true};
+ for(const k in d)if(P[k]==null)P[k]=d[k];return P}
+function presTypes(){if(!Array.isArray(S.ztypes)){S.ztypes=ZT_LAST?JSON.parse(JSON.stringify(ZT_LAST)):[]}ZT_LAST=S.ztypes;return S.ztypes}
+function presSetTypes(arr){S.ztypes=arr;ZT_LAST=arr;floors.forEach((f,j)=>{if(j===curFloor)return;try{const d=JSON.parse(f.data||'{}');d.ztypes=JSON.parse(JSON.stringify(arr));f.data=JSON.stringify(d)}catch(e){}})}
+const ztOf=o=>o.ztype?presTypes().find(t=>t.id===o.ztype):null;
+function prShade(hex,f){const n=parseInt((hex||'#888888').slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return`rgb(${m(r)},${m(g)},${m(b)})`}
+function prWrap(g,text,maxW){const out=[];String(text||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(w=>{if(!w)return;const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
+// ---------- zones in the presentation look ----------
+function drawZonePres(o,g,k,p){const P=presS(),t=ztOf(o),col=t?t.color:(o.fill||'#9aa3ad'),st=o.zstyle||'solid',dk=prShade(col,-.35);
+ const path=()=>{g.beginPath();if(o.type==='circle')g.arc(o.x,o.y,o.r,0,Math.PI*2);else p.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath()};
+ path();g.fillStyle=rgba(col.startsWith('#')?col:'#9aa3ad',st==='dashed'?P.zoneOp*.45:P.zoneOp);g.fill();
+ if(st==='hatch'||st==='cross'){g.save();path();g.clip();const b=bbox(o),sp=9/k;g.strokeStyle=dk;g.globalAlpha=.75;g.lineWidth=1/k;g.setLineDash([4/k,3/k]);
+  for(let d=-b.h;d<b.w+b.h;d+=sp){g.beginPath();g.moveTo(b.x+d,b.y);g.lineTo(b.x+d-b.h,b.y+b.h);g.stroke();if(st==='cross'){g.beginPath();g.moveTo(b.x+d-b.h,b.y);g.lineTo(b.x+d,b.y+b.h);g.stroke()}}
+  g.restore()}
+ path();if(st==='dashed'||st==='hatch'||st==='cross'){g.setLineDash([7/k,4/k]);g.lineWidth=1.8/k;g.strokeStyle=dk}else{g.lineWidth=1/k;g.strokeStyle=rgba(col.startsWith('#')?col:'#888888',.95)}g.stroke();g.setLineDash([]);
+ const c=centroid(p);let y=c.y;
+ if(o.zicon){const r=12/k;y+=r*.7;g.beginPath();g.arc(c.x,c.y-r*.6,r,0,Math.PI*2);g.fillStyle='#2b2b2b';g.fill();g.strokeStyle='#fff';g.lineWidth=1.5/k;g.stroke();
+  g.font=`${r*1.15}px Segoe UI Emoji,Apple Color Emoji,Segoe UI`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(o.zicon,c.x,c.y-r*.55);g.textBaseline='alphabetic';y=c.y+r*1.15}
+ if(P.label!=='none'&&$('iLbl').checked&&(!o.unitId||o.mergedFrom)){const nm=o.num?(o.num+' '+o.name):(o.name||'');const fs=11.5/k;g.textAlign='center';g.font=`italic 500 ${fs}px Segoe UI`;
+  g.lineWidth=3/k;g.strokeStyle='rgba(255,255,255,.75)';g.strokeText(nm,c.x,y+fs*.35);g.fillStyle='#1d1d1d';g.fillText(nm,c.x,y+fs*.35);
+  if(P.label==='namearea'){g.font=`italic ${fs*.9}px Segoe UI`;const a=fmtU(pxToM2(areaPx(p)),unit);g.strokeText(a,c.x,y+fs*1.5);g.fillStyle='#444';g.fillText(a,c.x,y+fs*1.5)}}}
+// ---------- annotations ----------
+function prCurve(g,pts){if(pts.length<2)return;g.moveTo(pts[0].x,pts[0].y);if(pts.length===2){g.lineTo(pts[1].x,pts[1].y);return}
+ for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+  g.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y)}}
+function prHead(g,a,b,k,col){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=11/k,W=5/k;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x-L*Math.cos(ang)+W*Math.sin(ang),b.y-L*Math.sin(ang)-W*Math.cos(ang));
+ g.lineTo(b.x-L*Math.cos(ang)-W*Math.sin(ang),b.y-L*Math.sin(ang)+W*Math.cos(ang));g.closePath();g.fillStyle=col;g.fill()}
+// direction at the very end of the curve (last segment's tangent, sampled close to the tip)
+function prEndDir(pts,atStart){const n=pts.length;if(atStart)return[pts[Math.min(1,n-1)],pts[0]];return[pts[n-2],pts[n-1]]}
+function prCalloutBox(a,k){const g=ctx;g.font=`700 ${12.5/k}px Segoe UI`;const W=230/k,lead=prWrap(g,a.lead,W);g.font=`${12/k}px Segoe UI`;const body=prWrap(g,a.text,W);
+ const lh=15/k,h=(lead.filter(Boolean).length+body.filter(Boolean).length)*lh+6/k;let w=0;g.font=`700 ${12.5/k}px Segoe UI`;lead.forEach(l=>w=Math.max(w,g.measureText(l).width));g.font=`${12/k}px Segoe UI`;body.forEach(l=>w=Math.max(w,g.measureText(l).width));
+ return{x:a.pts[1].x,y:a.pts[1].y,w:w+8/k,h,lead,body,lh}}
+function drawPresAnn(g,k){const A=S.ann||[];if(!A.length&&!presDraft)return;g.save();
+ const all=presDraft?A.concat([presDraft]):A;
+ all.forEach(a=>{const col=a.color||'#111',sel=a===presSel;
+  if(a.k==='arrow'&&a.pts.length>=2){g.beginPath();prCurve(g,a.pts);g.strokeStyle=col;g.lineWidth=(sel?2.6:1.8)/k;g.setLineDash(a.dashed?[6/k,5/k]:[]);g.stroke();g.setLineDash([]);
+   const [e1,e2]=prEndDir(a.pts,false);prHead(g,e1,e2,k,col);if(a.heads===2){const [s1,s2]=prEndDir(a.pts,true);prHead(g,s1,s2,k,col)}}
+  else if(a.k==='dot'){const r=8/k;g.beginPath();g.arc(a.pts[0].x,a.pts[0].y,r,0,Math.PI*2);g.fillStyle=a.color&&a.color!=='#111111'?a.color:'#c0151b';g.fill();g.strokeStyle='#7a0b0e';g.lineWidth=1.2/k;g.stroke()}
+  else if(a.k==='tree'){const r=mPx(a.r||1.5),p=a.pts[0];g.beginPath();g.arc(p.x,p.y,r,0,Math.PI*2);g.fillStyle='rgba(168,214,110,.75)';g.fill();g.strokeStyle='rgba(90,130,50,.9)';g.lineWidth=1.2/k;g.stroke();
+   g.beginPath();g.arc(p.x+r*.25,p.y-r*.2,r*.55,0,Math.PI*2);g.fillStyle='rgba(140,190,80,.55)';g.fill();g.stroke()}
+  else if((a.k==='callout'||a.k==='warn')&&a.pts.length>=2){const t=a.pts[0],b=prCalloutBox(a,k),red=a.k==='warn',lc=red?'#d0021b':col;
+   const ax=b.x+(t.x<b.x?0:b.w),ay=b.y+b.h/2;g.beginPath();g.strokeStyle=lc;g.lineWidth=1.6/k;
+   if(red){g.moveTo(ax,ay);g.lineTo(t.x,t.y);g.stroke();g.beginPath();g.arc(t.x,t.y,3/k,0,Math.PI*2);g.fillStyle=lc;g.fill()}
+   else{const mx=(ax+t.x)/2,my=(ay+t.y)/2,dx=t.x-ax,dy=t.y-ay,cx=mx-dy*.25,cy=my+dx*.25;g.moveTo(ax,ay);g.quadraticCurveTo(cx,cy,t.x,t.y);g.stroke();prHead(g,{x:cx,y:cy},t,k,lc)}
+   g.fillStyle='rgba(255,255,255,.82)';g.fillRect(b.x-4/k,b.y-2/k,b.w,b.h);if(sel){g.strokeStyle='#d35400';g.lineWidth=1/k;g.strokeRect(b.x-4/k,b.y-2/k,b.w,b.h)}
+   g.textAlign='left';let y=b.y+12/k;g.font=`700 ${12.5/k}px Segoe UI`;g.fillStyle=red?'#d0021b':'#111';b.lead.forEach(l=>{if(!l)return;g.fillText(l,b.x,y);y+=b.lh});
+   g.font=`${12/k}px Segoe UI`;g.fillStyle=red?'#d0021b':'#222';b.body.forEach(l=>{if(!l)return;g.fillText(l,b.x,y);y+=b.lh})}
+  if(sel){g.fillStyle='#d35400';a.pts.forEach(q=>g.fillRect(q.x-3.5/k,q.y-3.5/k,7/k,7/k))}});
+ g.restore()}
+// ---------- sheet frame (screen space) ----------
+function presRows(){const G=new Map();S.objs.filter(o=>isZone(o)&&layerVisible(o)&&!o.zhide&&(!o.unitId||o.mergedFrom)).forEach(o=>{const nm=((o.num?o.num+' ':'')+(o.name||'Zone')).trim();
+ const r=G.get(nm)||{name:nm,n:0,a:0,caps:[]};r.n++;r.a+=pxToM2(areaPx(pts(o)));if(o.zcap)r.caps.push(o.zcap);G.set(nm,r)});
+ return[...G.values()].sort((x,y)=>y.a-x.a).map(r=>({name:r.name,qty:r.caps.length===1?r.caps[0]:r.caps.length>1?r.caps.join(', '):String(r.n),a:r.a}))}
+function drawPresFrame(g){if(!presOn)return;const P=presS(),u=window.UIS||1;g.setTransform(1,0,0,1,0,0);g.save();
+ if(P.showTitle&&P.title){g.font=`700 ${26*u}px Segoe UI`;const tw=g.measureText(P.title).width,ph=42*u,y=14*u;let x=16*u;
+  // keep clear of the north arrow when it sits in its top-left default spot
+  if($('iNorth').checked&&northPos.x<220&&northPos.y<140)x=Math.max(x,northPos.x+50*(hud.north.scale||1));
+  g.fillStyle=P.titleCol||'#6c63ff';const r=8*u;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+tw+40*u,y,x+tw+40*u,y+ph,r);g.arcTo(x+tw+40*u,y+ph,x,y+ph,r);g.arcTo(x,y+ph,x,y,r);g.arcTo(x,y,x+tw+40*u,y,r);g.fill();
+  g.fillStyle='#fff';g.textBaseline='middle';g.fillText(P.title,x+20*u,y+ph/2+1);g.textBaseline='alphabetic';
+  if(P.sub){g.font=`${19*u}px Segoe UI`;g.fillStyle=P.paper?'#9a9a9a':'#b8b8b8';g.fillText(P.sub,x,y+ph+28*u)}}
+ if(P.showPanel){const rows=presRows(),W=290*u,pad=12*u,x=cvW-W-14*u,y0=96*u;let y=y0+pad;const ops=[];
+  const tot=rows.reduce((a,r)=>a+r.a,0),line=(f,c,t,xx,yy,al)=>ops.push(()=>{g.font=f;g.fillStyle=c;g.textAlign=al||'left';g.fillText(t,xx,yy)});
+  // heading
+  ops.push(((yy)=>()=>{g.fillStyle='#f6d6a8';g.fillRect(x+pad,yy,W-2*pad,28*u)})(y));line(`${15*u}px Segoe UI`,'#3a3a3a',P.heading,x+pad+10*u,y+19*u);y+=40*u;
+  // highlight
+  if(P.hi){g.font=`700 ${12.5*u}px Segoe UI`;const hl=prWrap(g,P.hi.replace('{total}',fmtU(tot,unit)),W-2*pad-10*u),yy=y;ops.push(()=>{g.fillStyle='#ff3fb4';g.fillRect(x+pad,yy,W-2*pad,hl.length*17*u+6*u)});
+   hl.forEach((l,i)=>line(`700 ${12.5*u}px Segoe UI`,'#fff',l,x+pad+5*u,yy+15*u+i*17*u));y+=hl.length*17*u+16*u}
+  // table
+  const yy0=y;line(`600 ${11*u}px Segoe UI`,'#777','Space',x+pad,y+10*u);line(`600 ${11*u}px Segoe UI`,'#777','Qty',x+W-pad-90*u,y+10*u,'right');line(`600 ${11*u}px Segoe UI`,'#777',unit,x+W-pad,y+10*u,'right');y+=18*u;
+  rows.forEach(r=>{ops.push(((yy)=>()=>{g.strokeStyle='#d9d9d9';g.lineWidth=1;g.beginPath();g.moveTo(x+pad,yy);g.lineTo(x+W-pad,yy);g.stroke()})(y));
+   g.font=`${12*u}px Segoe UI`;let nm=r.name;while(g.measureText(nm).width>W-2*pad-150*u&&nm.length>3)nm=nm.slice(0,-2);if(nm!==r.name)nm+='…';
+   line(`${12*u}px Segoe UI`,'#222',nm,x+pad,y+16*u);line(`${12*u}px Segoe UI`,'#222',r.qty,x+W-pad-90*u,y+16*u,'right');line(`${12*u}px Segoe UI`,'#222',fmtU(r.a,unit).replace(' '+unit,''),x+W-pad,y+16*u,'right');y+=23*u});
+  if(!rows.length){line(`italic ${12*u}px Segoe UI`,'#888','No zones yet',x+pad,y+16*u);y+=23*u}
+  y+=8*u;
+  // note
+  if(P.note){g.font=`italic ${11.5*u}px Segoe UI`;const nl=prWrap(g,P.note,W-2*pad-30*u);line(`${20*u}px Segoe UI Emoji,Apple Color Emoji,Segoe UI`,'#e0b000','💡',x+pad,y+20*u);
+   nl.forEach((l,i)=>line(`italic ${11.5*u}px Segoe UI`,'#333',l,x+pad+28*u,y+14*u+i*15*u));y+=Math.max(28*u,nl.length*15*u)+12*u}
+  // legend
+  const used=presTypes().filter(t=>S.objs.some(o=>isZone(o)&&o.ztype===t.id));
+  if(P.showLegend&&used.length){line(`${14*u}px Segoe UI`,'#555','Zones',x+pad,y+16*u);y+=26*u;
+   used.forEach(t=>{line(`italic 700 ${11.5*u}px Segoe UI`,'#222',t.name,x+pad,y+12*u);ops.push(((yy,c)=>()=>{g.fillStyle=c;g.fillRect(x+pad,yy,80*u,12*u)})(y+17*u,t.color));y+=36*u})}
+  y+=pad-6*u;g.fillStyle='rgba(255,255,255,.97)';g.fillRect(x,y0,W,y-y0);g.strokeStyle='#cfcfcf';g.lineWidth=1;g.strokeRect(x,y0,W,y-y0);ops.forEach(f=>f())}
+ g.restore()}
+// ---------- tools ----------
+function prSetTool(t){presTool=presTool===t?null:t;presDraft=null;document.querySelectorAll('#pPr [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt===presTool));cv.style.cursor=presTool?(presTool==='edit'?'default':'crosshair'):'';
+ if(presTool&&presTool!=='edit'&&!presOn){$('prOn').checked=true;prToggle(true)}draw()}
+function prHit(w){const k=view.k/(window.UIS||1),A=S.ann||[],tol=9/k;for(let i=A.length-1;i>=0;i--){const a=A[i];
+  for(let j=0;j<a.pts.length;j++)if(Math.hypot(a.pts[j].x-w.x,a.pts[j].y-w.y)<tol)return{a,pi:j};
+  if(a.k==='tree'&&Math.hypot(a.pts[0].x-w.x,a.pts[0].y-w.y)<mPx(a.r||1.5))return{a,pi:-1};
+  if((a.k==='callout'||a.k==='warn')&&a.pts.length>=2){const b=prCalloutBox(a,k);if(w.x>=b.x-4/k&&w.x<=b.x+b.w&&w.y>=b.y-2/k&&w.y<=b.y+b.h)return{a,pi:1}}
+  if(a.k==='arrow')for(let j=0;j<a.pts.length-1;j++){const s=[a.pts[j].x,a.pts[j].y,a.pts[j+1].x,a.pts[j+1].y];if(ssPtSegD(w.x,w.y,s)<tol)return{a,pi:-1}}}return null}
+function prSelect(a){presSel=a;const ed=a&&(a.k==='callout'||a.k==='warn');$('prAnnEd').style.display=ed?'block':'none';if(ed){$('prLead').value=a.lead||'';$('prText').value=a.text||''}draw()}
+cv.addEventListener('mousedown',e=>{if(!presTool||e.button!==0)return;e.stopImmediatePropagation();e.preventDefault();const w=toW(e.offsetX,e.offsetY),P=presS();S.ann=S.ann||[];
+ if(presTool==='edit'){const h=prHit(w);prSelect(h?h.a:null);if(h){push();presDrag={a:h.a,pi:h.pi,start:w,orig:h.a.pts.map(q=>({...q}))}}return}
+ if(presTool==='arrow'||presTool==='arrow2'){if(!presDraft)presDraft={id:prUid(),k:'arrow',heads:presTool==='arrow2'?2:1,dashed:P.dashed,color:P.annCol,pts:[w,{...w}]};else presDraft.pts.push({...w});draw();return}
+ if(presTool==='dot'||presTool==='tree'){push();const a={id:prUid(),k:presTool,pts:[w],color:presTool==='dot'?'#c0151b':P.annCol,r:+P.treeR||1.5};S.ann.push(a);draw();return}
+ if(presTool==='callout'||presTool==='warn'){if(!presDraft){presDraft={id:prUid(),k:presTool,color:presTool==='warn'?'#d0021b':P.annCol,pts:[w,{...w}],lead:presTool==='warn'?'Warning':'Lead text',text:presTool==='warn'?'':'Describe the design move here.'};draw();return}
+  presDraft.pts[1]=w;push();S.ann.push(presDraft);const a=presDraft;presDraft=null;presTool='edit';document.querySelectorAll('#pPr [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt==='edit'));prSelect(a);setTimeout(()=>{$('prLead').focus();$('prLead').select()},30);return}},true);
+cv.addEventListener('mousemove',e=>{if(!presTool)return;const w=toW(e.offsetX,e.offsetY);if(presDraft){presDraft.pts[presDraft.pts.length-1]=w;draw()}
+ if(presDrag){const dx=w.x-presDrag.start.x,dy=w.y-presDrag.start.y;presDrag.a.pts=presDrag.orig.map((q,i)=>presDrag.pi<0||presDrag.pi===i?{x:q.x+dx,y:q.y+dy}:q);draw()}},true);
+window.addEventListener('mouseup',()=>{if(presDrag){presDrag=null;sync()}});
+function prFinishArrow(){if(!presDraft||presDraft.k!=='arrow')return;const p=presDraft.pts;while(p.length>2&&Math.hypot(p[p.length-1].x-p[p.length-2].x,p[p.length-1].y-p[p.length-2].y)<2)p.pop();
+ if(p.length>=2&&Math.hypot(p[0].x-p[p.length-1].x,p[0].y-p[p.length-1].y)>2){push();S.ann.push(presDraft)}presDraft=null;sync()}
+cv.addEventListener('dblclick',e=>{if(presTool==='arrow'||presTool==='arrow2'){e.stopImmediatePropagation();e.preventDefault();if(presDraft)presDraft.pts.pop();prFinishArrow()}},true);
+document.addEventListener('keydown',e=>{if(!presTool&&!presSel)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if(e.key==='Enter'&&presDraft){e.preventDefault();e.stopPropagation();prFinishArrow()}
+ else if(e.key==='Escape'){e.stopPropagation();presDraft=null;prSetTool(null);prSelect(null)}
+ else if((e.key==='Delete'||e.key==='Backspace')&&presSel){e.preventDefault();e.stopPropagation();push();S.ann=(S.ann||[]).filter(a=>a!==presSel);prSelect(null);sync()}},true);
+document.querySelectorAll('#pPr [data-pt]').forEach(b=>b.onclick=()=>prSetTool(b.dataset.pt));
+$('prDelAnn').onclick=()=>{if(!presSel){toast('Pick ✋ Select / move, click an annotation, then Delete',3000);return}push();S.ann=(S.ann||[]).filter(a=>a!==presSel);prSelect(null);sync()};
+['prLead','prText'].forEach(id=>$(id).oninput=()=>{if(!presSel)return;presSel[id==='prLead'?'lead':'text']=$(id).value;draw()});
+['prLead','prText'].forEach(id=>$(id).onchange=()=>sync());
+// ---------- panel ----------
+function prToggle(on){presOn=on;try{localStorage.setItem('zsPresOn',on?'1':'0')}catch(e){}draw()}
+function prRender(){if(!$('pPr'))return;const P=presS(),T=presTypes(),z=sels.filter(isZone);
+ $('prOn').checked=presOn;const setv=(id,v)=>{const el=$(id);if(el&&document.activeElement!==el){if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}};
+ setv('prZoneOp',P.zoneOp);setv('prPlanOp',P.planOp);setv('prGrey',P.grey);setv('prPaper',P.paper);setv('prRings',P.rings);setv('prLabel',P.label);setv('prAnnCol',P.annCol);setv('prTreeR',P.treeR);setv('prDashed',P.dashed);
+ setv('prShowTitle',P.showTitle);setv('prTitle',P.title);setv('prTitleCol',P.titleCol);setv('prSub',P.sub);setv('prShowPanel',P.showPanel);setv('prHead',P.heading);setv('prHi',P.hi);setv('prNote',P.note);setv('prShowLegend',P.showLegend);
+ const box=$('prTypes');if(!box.contains(document.activeElement)){box.innerHTML=T.length?T.map((t,i)=>`<div class="row" style="align-items:center;margin-bottom:4px"><input type="color" data-ti="${i}" data-tf="color" value="${esc(t.color)}" style="flex:0 0 34px;height:26px;padding:0">`+
+  `<input data-ti="${i}" data-tf="name" value="${esc(t.name)}" style="flex:1"><span class="sub" style="flex:0 0 auto;min-width:22px;text-align:right">${S.objs.filter(o=>isZone(o)&&o.ztype===t.id).length}</span>`+
+  `<button data-ta="${i}" style="flex:0 0 auto" title="Give the selected zones this type">Assign</button><button data-td="${i}" style="flex:0 0 auto" title="Remove this type">✕</button></div>`).join(''):'<div class="sub">No types yet — add one or use the sheet defaults.</div>'}
+ $('prZType').innerHTML='<option value="">— none —</option>'+T.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+ $('prSelInfo').textContent=z.length?`${z.length} zone${z.length>1?'s':''} selected${z.length===1?': '+(z[0].name||'Zone'):''}`:'Select one or more zones on the plan.';
+ ['prZType','prZStyle','prZIcon','prZCap','prZSum'].forEach(id=>$(id).disabled=!z.length);
+ if(z.length){const f=z[0];setv('prZType',f.ztype||'');setv('prZStyle',f.zstyle||'solid');setv('prZIcon',f.zicon||'');setv('prZCap',f.zcap||'');setv('prZSum',!f.zhide)}
+ document.querySelectorAll('#pPr [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt===presTool))}
+$('prOn').onchange=e=>prToggle(e.target.checked);
+const prBind=(id,key,num)=>{$(id).addEventListener(($(id).type==='checkbox'||$(id).tagName==='SELECT'||$(id).type==='color')?'change':'input',()=>{const P=presS(),el=$(id);P[key]=el.type==='checkbox'?el.checked:num?+el.value:el.value;draw()});$(id).addEventListener('change',()=>sync())};
+[['prPaper','paper'],['prRings','rings'],['prZoneOp','zoneOp',1],['prPlanOp','planOp',1],['prGrey','grey'],['prLabel','label'],['prAnnCol','annCol'],['prTreeR','treeR',1],['prDashed','dashed'],['prShowTitle','showTitle'],['prTitle','title'],['prTitleCol','titleCol'],['prSub','sub'],['prShowPanel','showPanel'],['prHead','heading'],['prHi','hi'],['prNote','note'],['prShowLegend','showLegend']].forEach(a=>prBind(...a));
+$('prTypes').addEventListener('input',e=>{const i=e.target.dataset.ti;if(i==null)return;const T=presTypes().map(t=>({...t}));T[i][e.target.dataset.tf]=e.target.value;presSetTypes(T);draw()});
+$('prTypes').addEventListener('change',()=>sync());
+$('prTypes').addEventListener('click',e=>{const a=e.target.dataset.ta,d=e.target.dataset.td;
+ if(a!=null){const z=sels.filter(isZone);if(!z.length){toast('Select zones on the plan first',2500);return}push();const id=presTypes()[a].id;z.forEach(o=>o.ztype=id);if(!presOn){$('prOn').checked=true;prToggle(true)}sync();toast(`${z.length} zone${z.length>1?'s':''} → ${presTypes()[a].name}`,2000)}
+ if(d!=null){const T=presTypes(),t=T[d],n=S.objs.filter(o=>isZone(o)&&o.ztype===t.id).length;if(n&&!confirm(`Remove type "${t.name}"? ${n} zone(s) on this floor lose their type.`))return;push();presSetTypes(T.filter((_,j)=>j!=d));S.objs.forEach(o=>{if(o.ztype===t.id)delete o.ztype});sync()}});
+$('prAddType').onclick=()=>{push();const T=presTypes().map(t=>({...t})),pal=['#6aa9ff','#ff8c1a','#ff2fb0','#a8d82c','#b3b3b3','#8e7cc3','#20c997','#f6c344'];T.push({id:prUid(),name:'New type '+(T.length+1),color:pal[T.length%pal.length]});presSetTypes(T);sync()};
+$('prDefTypes').onclick=()=>{const T=presTypes();if(T.length&&!confirm('Add the five sheet types (Individual, Community, Customer, Collaboration, Support) to this project?'))return;push();
+ const out=T.map(t=>({...t}));PR_DEF_TYPES.forEach(([n,c])=>{if(!out.some(t=>t.name.toLowerCase()===n.toLowerCase()))out.push({id:prUid(),name:n,color:c})});presSetTypes(out);sync()};
+const prZoneSet=(key,val)=>{const z=sels.filter(isZone);if(!z.length)return;push();z.forEach(o=>{if(val===''||val==null||val===false&&key!=='zhide')delete o[key];else o[key]=val});sync()};
+$('prZType').onchange=e=>prZoneSet('ztype',e.target.value);$('prZStyle').onchange=e=>prZoneSet('zstyle',e.target.value==='solid'?'':e.target.value);
+$('prZIcon').onchange=e=>prZoneSet('zicon',e.target.value);$('prZCap').onchange=e=>prZoneSet('zcap',e.target.value.trim());
+$('prZSum').onchange=e=>{const z=sels.filter(isZone);push();z.forEach(o=>{if(e.target.checked)delete o.zhide;else o.zhide=true});sync()};
+$('prExport').onclick=()=>{if(!presOn){$('prOn').checked=true;prToggle(true)}const keep=sels;sels=[];presSel=null;draw();
+ cv.toBlob(b=>{const nm=(presS().title||'sheet').replace(/[^a-z0-9]+/ig,'_');dl(`${nm}_presentation.png`,URL.createObjectURL(b));sels=keep;draw();toast('Sheet exported as PNG',2500)},'image/png')};
+document.querySelector('[data-p="pPr"]').addEventListener('click',()=>prRender());
+
 // ========================================================================
 // V15.1: Plan assistant (Advanced) -- trace the plan image with plain image processing (no AI),
 // check the drawn model for gaps, ask for what's missing, then hand over to the advanced runs
