@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Design Studio — Beta v16.0</title>
+<html lang="en"><head><meta charset="utf-8"><title>Design Studio — Beta v16.1</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -387,7 +387,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Design <span>Studio</span><i class="betaTag">BETA v16.0</i></div>
+ <div class="logo">Design <span>Studio</span><i class="betaTag">BETA v16.1</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -654,7 +654,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <aside>
  <div id="dragSide" class="floatHandle" title="Drag to move (while floating)"><button id="bCollapseSide" class="tog" title="Collapse the property pane">▶</button><span>⠿ Properties</span><button id="bFloatSide" class="tog" title="Float the property pane">⧉</button></div>
- <div class="tabs"><div data-p="pP" class="on">Program</div><div data-p="pZ">Zones</div><div data-p="pF">Flow</div><div data-p="pSyn" title="Space syntax: room-graph integration and visibility (VGA) analysis">Syntax</div><div data-p="pS">Properties</div><div data-p="pC">Comments</div></div>
+ <div class="tabs"><div data-p="pP" class="on">Program</div><div data-p="pZ">Zones</div><div data-p="pF">Flow</div><div data-p="pSyn" title="Space syntax: room graph (convex map + outside node), visibility (VGA) and agents, axial and angular segment map">Syntax</div><div data-p="pS">Properties</div><div data-p="pC">Comments</div></div>
  <div class="pane on" id="pP">
   <div class="box" id="progEmpty"><h4>Space program</h4>Import a CSV / Excel file or paste rows straight from Excel.<br><br><button class="pri" onclick="openImport()" style="width:100%">Import space program</button>
    <button id="bLibrary1" onclick="openLibrary()" style="width:100%;margin-top:6px">📚 Add from Library (Residential / Office)</button>
@@ -705,27 +705,45 @@ input[type=date],input[type=time]{color-scheme:dark}
    <div class="sub">Works out which zones actually connect &mdash; through doors, or along shared edges with no wall between &mdash; then scores every zone. <b>Integration</b>: how easy it is to reach from everywhere else (red = most integrated, blue = most segregated). <b>Depth</b>: how many rooms deep from the entrance.</div>
    <div class="row" style="margin-top:8px"><div><label>Entrance zone</label><select id="ssEntry"></select></div></div>
    <label><input type="checkbox" id="ssOpenEdges" checked> Touching zones with no wall between count as connected (open plan)</label>
+   <label title="Hillier &amp; Hanson justify the graph from the carrier -- the outside world. It links to every zone with an exterior door (and to the chosen entrance)."><input type="checkbox" id="ssCarrier" checked> Include the outside (carrier) node</label>
+   <div class="row"><div><label>Local radius</label><select id="ssRadius"><option value="2">R2</option><option value="3" selected>R3</option><option value="4">R4</option><option value="5">R5</option><option value="7">R7</option></select></div></div>
    <button class="pri" id="bSsRun" style="width:100%;margin-top:8px">&#9654; Analyse room graph</button>
    <div class="row" style="margin-top:8px"><div><label>Colour zones by</label><select id="ssMetric">
-    <option value="integ">Integration (HH)</option><option value="depth">Step depth from entrance</option><option value="conn">Connectivity</option><option value="r3">Local integration (R3)</option><option value="choice">Choice (through-movement)</option><option value="control">Control</option><option value="type">Space type (a / b / c / d)</option></select></div></div>
+    <option value="integ">Integration (HH)</option><option value="depth">Step depth from entrance</option><option value="conn">Connectivity</option><option value="r3">Local integration (radius above)</option><option value="choice">Choice (through-movement)</option><option value="choiceN">Normalised choice</option><option value="control">Control</option><option value="ent">Entropy</option><option value="rent">Relativised entropy</option><option value="type">Space type (a / b / c / d)</option></select></div></div>
    <label><input type="checkbox" id="ssShowGraph" checked> Show graph on the plan</label>
    <div id="ssMsg" class="sub" style="margin-top:6px"></div>
    <div class="row" style="margin-top:6px"><button id="bSsJgraph" style="flex:1">&#127795; Justified graph</button><button id="bSsCsv" style="flex:1">&#10515; CSV</button></div>
   </div>
-  <div class="scroll"><table><thead><tr><th>Zone</th><th class="n" title="Hillier space type">Type</th><th class="n">Conn</th><th class="n">Depth</th><th class="n">Integ.</th><th class="n" title="Local integration, radius 3">R3</th></tr></thead><tbody id="tSs"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Zone</th><th class="n" title="Hillier space type">Type</th><th class="n">Conn</th><th class="n">Depth</th><th class="n">Integ.</th><th class="n" id="thSsR" title="Local integration at the chosen radius">R3</th></tr></thead><tbody id="tSs"></tbody></table></div>
   <div class="box" id="ssReadings" style="display:none"></div>
   <div class="box"><h4>Space syntax · visibility (VGA)</h4>
    <div class="sub">Lays a grid over every zone and works out which spots can see which, with walls blocking sight (doors left open). Shows how visible and connected each spot on the floor is &mdash; the classic depthmap heatmap.</div>
    <div class="row" style="margin-top:8px"><div><label>Grid cell</label><select id="vgaCell"><option value=".5">0.5 m</option><option value=".75" selected>0.75 m</option><option value="1">1 m</option><option value="1.5">1.5 m</option></select></div>
-    <div><label>Show</label><select id="vgaMetric"><option value="integ">Visual integration</option><option value="conn">Visual connectivity</option><option value="depth">Visual depth from entrance</option><option value="walk">Walking distance from entrance (m)</option><option value="iso">Isovist area (m²)</option></select></div></div>
+    <div><label>Show</label><select id="vgaMetric"><option value="integ">Visual integration</option><option value="conn">Visual connectivity</option><option value="depth">Visual depth from entrance</option><option value="walk">Walking distance from entrance (m)</option><option value="iso">Isovist area (m²)</option><option value="cc">Clustering coefficient</option><option value="vctrl">Visual control</option><option value="vctrlb">Visual controllability</option><option value="ent">Point depth entropy</option><option value="rent">Relativised entropy</option><option value="thru">Through-vision</option><option value="agent">Agent footfall (run agents first)</option></select></div></div>
    <label><input type="checkbox" id="vgaFurn"> Furniture blocks sight (knee level)</label>
    <button class="pri" id="bVgaRun" style="width:100%;margin-top:8px">&#9654; Run visibility analysis</button>
    <div id="vgaProgWrap" style="display:none;margin-top:8px;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden"><div id="vgaProg" style="height:100%;width:0;background:var(--acc)"></div></div>
    <label><input type="checkbox" id="vgaShow" checked> Show heatmap on the plan</label>
    <div id="vgaMsg" class="sub" style="margin-top:6px"></div>
+   <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)"><b style="font-size:12px">Agent analysis</b>
+    <div class="sub">Turner &amp; Penn's exosomatic visual agents: each walker looks ahead (170° view), picks a random spot it can see, walks 3 steps toward it, then looks again. Footfall counts show where movement builds up. Needs the visibility analysis.</div>
+    <div class="row" style="margin-top:6px"><div><label>Agents</label><select id="agN"><option value="100">100</option><option value="300" selected>300</option><option value="1000">1000</option></select></div>
+     <div><label>Release from</label><select id="agFrom"><option value="entry">Entrance</option><option value="any">Anywhere</option></select></div></div>
+    <button id="bAgRun" style="width:100%;margin-top:6px">🚶 Run agent analysis</button>
+    <div id="agMsg" class="sub" style="margin-top:6px"></div></div>
    <button id="bIsoPt" style="width:100%;margin-top:8px">📍 Isovist at a point</button>
    <div class="sub" style="margin-top:4px">Tap anywhere to see exactly what's visible from that spot — useful for a reception desk, a security post or a display wall. Works without running the analysis.</div>
    <div id="ssIsoStats"></div>
+  </div>
+  <div class="box"><h4>Space syntax · axial &amp; segment map</h4>
+   <div class="sub">Finds the fewest, longest straight lines that pass through every zone and every connection (Hillier &amp; Hanson's axial map), then scores each line. The <b>segment map</b> cuts the lines where they cross and counts how much you have to turn (angular analysis: NAIN, NACH) &mdash; the best predictor of which routes people use.</div>
+   <button class="pri" id="bAxRun" style="width:100%;margin-top:8px">&#9654; Generate axial map</button>
+   <div class="row" style="margin-top:8px"><div><label>Show</label><select id="axMetric">
+    <option value="ax_integ">Axial integration (Rn)</option><option value="ax_r3">Axial integration (R3)</option><option value="ax_conn">Axial connectivity</option><option value="ax_choice">Axial choice</option>
+    <option value="seg_nain">Segment NAIN (angular integration)</option><option value="seg_nach">Segment NACH (angular choice)</option><option value="seg_amd">Segment angular mean depth</option></select></div></div>
+   <label><input type="checkbox" id="axShow" checked> Show lines on the plan</label>
+   <div id="axMsg" class="sub" style="margin-top:6px"></div>
+   <button id="bAxCsv" style="width:100%;margin-top:6px">&#10515; Lines + segments CSV</button>
   </div>
   <div class="box"><div id="ssLegend"></div><button id="bSsClear" style="width:100%;margin-top:8px">Clear analysis</button></div>
  </div>
@@ -6577,10 +6595,15 @@ function ssBuildGraph(openEdges){
  return{zs,polys,areas,edges:E,adj,ext,solids:solids.length}}
 function ssDk(n){return n>2?2*(n*(Math.log2((n+2)/3)-1)+1)/((n-1)*(n-2)):null}
 function ssBfs(adj,s){const d=new Array(adj.length).fill(-1),q=[s];d[s]=0;for(let h=0;h<q.length;h++){const v=q[h];for(const w of adj[v])if(d[w]<0){d[w]=d[v]+1;q.push(w)}}return d}
-function ssGraphMetrics(adj,entry){const k=adj.length,out=[];
- for(let s=0;s<k;s++){const d=ssBfs(adj,s);let td=0,r=0;d.forEach(x=>{if(x>0){td+=x;r++}});const reach=r+1;
-  const md=reach>1?td/(reach-1):null,ra=(md!=null&&reach>2)?2*(md-1)/(reach-2):null,dk=ssDk(reach),rra=(ra!=null&&dk)?ra/dk:null;
-  out.push({conn:adj[s].length,md,ra,rra,integ:rra!=null?1/Math.max(rra,.01):null,reach})}
+// V16.2: point depth entropy (Hillier) and Turner's relativised entropy, from one node's depth
+// histogram. q_d is the Poisson share expected at depth d for this mean depth (Turner 2001).
+function ssEntropy(hist,md){let tot=0;for(let d=1;d<hist.length;d++)tot+=hist[d]||0;if(tot<1||!(md>0))return{e:null,r:null};
+ let e=0,r=0,fact=1;for(let d=1;d<hist.length;d++){fact*=d;const c=hist[d]||0;if(!c)continue;const p=c/tot,q=Math.pow(md,d)/fact*Math.exp(-md);
+  e-=p*Math.log2(p);if(q>0)r+=p*Math.log2(p/q)}return{e,r}}
+function ssGraphMetrics(adj,entry,radius){const k=adj.length,out=[],R=radius||3;
+ for(let s=0;s<k;s++){const d=ssBfs(adj,s);let td=0,r=0;const hist=[];d.forEach(x=>{if(x>0){td+=x;r++;hist[x]=(hist[x]||0)+1}});const reach=r+1;
+  const md=reach>1?td/(reach-1):null,ra=(md!=null&&reach>2)?2*(md-1)/(reach-2):null,dk=ssDk(reach),rra=(ra!=null&&dk)?ra/dk:null,en=ssEntropy(hist,md);
+  out.push({conn:adj[s].length,md,ra,rra,integ:rra!=null?1/Math.max(rra,.01):null,reach,ent:en.e,rent:en.r})}
  // control: share of each neighbour's attention this node gets
  for(let s=0;s<k;s++)out[s].control=adj[s].reduce((a,w)=>a+1/(adj[w].length||1),0);
  // choice: Brandes betweenness, undirected (pairs counted once)
@@ -6588,13 +6611,21 @@ function ssGraphMetrics(adj,entry){const k=adj.length,out=[];
  for(let s=0;s<k;s++){const st=[],P=adj.map(()=>[]),sig=new Array(k).fill(0),d=new Array(k).fill(-1);sig[s]=1;d[s]=0;const q=[s];
   for(let h=0;h<q.length;h++){const v=q[h];st.push(v);for(const w of adj[v]){if(d[w]<0){d[w]=d[v]+1;q.push(w)}if(d[w]===d[v]+1){sig[w]+=sig[v];P[w].push(v)}}}
   const dl=new Array(k).fill(0);while(st.length){const w=st.pop();for(const v of P[w])dl[v]+=sig[v]/sig[w]*(1+dl[w]);if(w!==s)CB[w]+=dl[w]}}
- for(let s=0;s<k;s++)out[s].choice=CB[s]/2;
+ // normalised choice: share of all node pairs (not counting the node itself) whose shortest routes pass through it
+ for(let s=0;s<k;s++){out[s].choice=CB[s]/2;const K=out[s].reach;out[s].choiceN=K>2?out[s].choice/((K-1)*(K-2)/2):null}
  const de=entry>=0?ssBfs(adj,entry):new Array(k).fill(-1);for(let s=0;s<k;s++)out[s].depth=de[s]>=0?de[s]:null;
- // local integration, radius 3 (same HH normalisation, over the rooms within 3 steps)
- for(let s=0;s<k;s++){const d=ssBfs(adj,s);let td=0,r=0;d.forEach(x=>{if(x>0&&x<=3){td+=x;r++}});const K=r+1,md=K>1?td/(K-1):null,ra=(md!=null&&K>2)?2*(md-1)/(K-2):null,dk=ssDk(K),rra=(ra!=null&&dk)?ra/dk:null;
+ // local integration at radius R (same HH normalisation, over the nodes within R steps)
+ for(let s=0;s<k;s++){const d=ssBfs(adj,s);let td=0,r=0;d.forEach(x=>{if(x>0&&x<=R){td+=x;r++}});const K=r+1,md=K>1?td/(K-1):null,ra=(md!=null&&K>2)?2*(md-1)/(K-2):null,dk=ssDk(K),rra=(ra!=null&&dk)?ra/dk:null;
   out[s].r3=rra!=null?1/Math.max(rra,.01):null}
  const ty=ssSpaceTypes(adj);for(let s=0;s<k;s++)out[s].type=ty[s];
  return out}
+// V16.2: convexity. The convex map needs convex spaces; a drawn zone that isn't convex (an L or a
+// U) is really 2+ convex spaces. ratio = zone area / convex-hull area (1 = convex).
+function ssHull(p){const P=p.map(q=>[q.x,q.y]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(P.length<3)return P;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ const lo=[],up=[];for(const q of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+ for(let i=P.length-1;i>=0;i--){const q=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))}
+function ssConvexity(p){const h=ssHull(p).map(([x,y])=>({x,y})),ha=Math.abs(areaPx(h)),a=Math.abs(areaPx(p));return ha>0?Math.min(1,a/ha):1}
 // Hillier's space types: a = dead end (one link); b = on a tree branch, not on any ring (removing
 // it cuts the plan in two); c = on exactly one ring; d = where rings meet (2+ rings through it).
 // Rings come from bridge detection: an edge on any cycle is not a bridge.
@@ -6614,11 +6645,18 @@ function ssPickEntry(G){
  let bi=0;G.areas.forEach((a,i)=>{if(a>G.areas[bi])bi=i});return{i:bi,src:'largest zone (no exterior door found)'}}
 function ssRunGraph(){
  const zs=ssZones();if(zs.length<2){ssGraph=null;ssSetMsg('ssMsg','Need at least 2 visible zones to analyse.');ssRenderPanel();draw();return null}
- const G=ssBuildGraph($('ssOpenEdges').checked),en=ssPickEntry(G),M=ssGraphMetrics(G.adj,en.i);
- ssGraph={ids:G.zs.map(o=>o.id),names:G.zs.map(ssZoneLabel),areas:G.areas,edges:G.edges,adj:G.adj,m:M,entry:en.i,entrySrc:en.src,ext:G.ext.map(e=>({i:e.i,x:e.door.x,y:e.door.y})),
+ const G=ssBuildGraph($('ssOpenEdges').checked),en=ssPickEntry(G),k=G.zs.length,radius=+$('ssRadius').value||3;
+ // V16.2: carrier (outside) node -- Hillier & Hanson root the justified graph in the world outside.
+ // It links to every zone with an exterior door, plus the chosen entrance (or the fallback one).
+ let adj=G.adj,root=en.i,car=-1,carLinks=[];
+ if($('ssCarrier').checked){const set=new Set(G.ext.map(e=>e.i));if(en.src!=='exterior door'||!set.size)set.add(en.i);carLinks=[...set];
+  adj=G.adj.map(a=>a.slice());adj.push(carLinks.slice());carLinks.forEach(i=>adj[i].push(k));car=k;root=k}
+ const MA=ssGraphMetrics(adj,root,radius),M=MA.slice(0,k);
+ const convex=G.polys.map(ssConvexity);
+ ssGraph={ids:G.zs.map(o=>o.id),names:G.zs.map(ssZoneLabel),areas:G.areas,edges:G.edges,adj:G.adj,adjAll:adj,m:M,entry:en.i,entrySrc:en.src,ext:G.ext.map(e=>({i:e.i,x:e.door.x,y:e.door.y})),
+  car:car>=0?MA[car]:null,carLinks,radius,convex,
   walls:G.solids,cats:G.zs.map(o=>o.cat||'Other'),sig:ssSig(),floor:curFloor};
  ssStale.graph=false;ssRenderPanel();draw();return ssGraph}
-// ---- (B) visibility graph ----
 function ssYield(){return new Promise(r=>setTimeout(r,0))}
 async function ssRunVga(){const tok=++ssVgaTok,t0=performance.now();
  const zs=ssZones();if(!zs.length){ssVga=null;ssSetMsg('vgaMsg','Draw some zones first.');ssRenderPanel();draw();return null}
@@ -6642,6 +6680,8 @@ async function ssRunVga(){const tok=++ssVgaTok,t0=performance.now();
    gy0=Math.max(0,Math.floor((Math.min(s.a.y,s.b.y)-Y0)/c)),gy1=Math.min(rows-1,Math.floor((Math.max(s.a.y,s.b.y)-Y0)/c));
   for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const k=gy*cols+gx;(bins[k]||(bins[k]=[])).push(i)}});
  const stamp=new Int32Array(ns);let sid=0;
+ // V16.2: cells a sight line passes through (for through-vision)
+ const vpath=new Int32Array(cols+rows+8);let vpc=0;
  const blocked=(ax,ay,bx,by,k)=>{const L=bins[k];if(!L)return false;
   const d1x=bx-ax,d1y=by-ay;for(let q=0;q<L.length;q++){const s=L[q];if(stamp[s]===sid)continue;stamp[s]=sid;
    const d2x=sx1[s]-sx0[s],d2y=sy1[s]-sy0[s],den=d1x*d2y-d1y*d2x;if(den>-1e-12&&den<1e-12)continue;
@@ -6649,20 +6689,21 @@ async function ssRunVga(){const tok=++ssVgaTok,t0=performance.now();
    if(t>1e-9&&t<1-1e-9&&u>=-1e-9&&u<=1+1e-9)return true}return false};
  // grid walk (Amanatides-Woo) between two cell centres: every cell crossed must be floor and
  // no wall piece binned in it may cut the sight line
- const visible=(i,j)=>{sid++;let gx=cells[2*i],gy=cells[2*i+1];const tx=cells[2*j],ty=cells[2*j+1];
+ const visible=(i,j)=>{sid++;vpc=0;let gx=cells[2*i],gy=cells[2*i+1];const tx=cells[2*j],ty=cells[2*j+1];
   const ax=X0+(gx+.5)*c,ay=Y0+(gy+.5)*c,bx=X0+(tx+.5)*c,by=Y0+(ty+.5)*c,dx=tx-gx,dy=ty-gy;
   const stx=dx>0?1:dx<0?-1:0,sty=dy>0?1:dy<0?-1:0,tdx=stx?Math.abs(1/dx):Infinity,tdy=sty?Math.abs(1/dy):Infinity;
   let tmx=stx?.5*tdx:Infinity,tmy=sty?.5*tdy:Infinity;
   for(let guard=0;guard<cols+rows+4;guard++){const k=gy*cols+gx;if(floor[k]<0)return false;if(blocked(ax,ay,bx,by,k))return false;
    if(gx===tx&&gy===ty)return true;
+   if(guard)vpath[vpc++]=floor[k]>>1;
    if(Math.abs(tmx-tmy)<1e-12){ // passing exactly through a grid corner: both side cells must be clear too
     const k1=gy*cols+(gx+stx),k2=(gy+sty)*cols+gx;if(floor[k1]<0||floor[k2]<0)return false;if(blocked(ax,ay,bx,by,k1)||blocked(ax,ay,bx,by,k2))return false;
     gx+=stx;gy+=sty;tmx+=tdx;tmy+=tdy}
    else if(tmx<tmy){gx+=stx;tmx+=tdx}else{gy+=sty;tmy+=tdy}}
   return false};
- const nb=Array.from({length:n},()=>[]),totalPairs=n*(n-1)/2;let done=0,last=performance.now();
+ const nb=Array.from({length:n},()=>[]),totalPairs=n*(n-1)/2,thru=new Float64Array(n);let done=0,last=performance.now();
  ssProgress(0);
- for(let i=0;i<n;i++){for(let j=i+1;j<n;j++)if(visible(i,j)){nb[i].push(j);nb[j].push(i)}
+ for(let i=0;i<n;i++){for(let j=i+1;j<n;j++)if(visible(i,j)){nb[i].push(j);nb[j].push(i);for(let q=0;q<vpc;q++)thru[vpath[q]]++}
   done+=n-1-i;if(performance.now()-last>30){ssProgress(.7*done/totalPairs);await ssYield();last=performance.now();if(tok!==ssVgaTok)return null}}
  // CSR + components
  const off=new Int32Array(n+1);for(let i=0;i<n;i++)off[i+1]=off[i]+nb[i].length;const adj=new Int32Array(off[n]);
@@ -6671,16 +6712,38 @@ async function ssRunVga(){const tok=++ssVgaTok,t0=performance.now();
  for(let s=0;s<n;s++){if(comp[s]>=0)continue;const id=compSize.length;let h=0,t=0;queue[t++]=s;comp[s]=id;
   while(h<t){const v=queue[h++];for(let e=off[v];e<off[v+1];e++){const w=adj[e];if(comp[w]<0){comp[w]=id;queue[t++]=w}}}compSize.push(t)}
  const conn=new Float64Array(n);for(let i=0;i<n;i++)conn[i]=off[i+1]-off[i];
+ // V16.2: visual control (Turner): sum over the cells I see of 1/their connectivity
+ const vctrl=new Float64Array(n);for(let v=0;v<n;v++){let a=0;for(let e=off[v];e<off[v+1];e++)a+=1/(conn[adj[e]]||1);vctrl[v]=a}
+ // V16.2: clustering coefficient = share of the pairs of cells I see that also see each other.
+ // Bitset rows; sum over neighbours u of |N(v) & N(u)| counts every neighbour-neighbour link twice.
+ // Above a work budget, each cell uses an even sample of its neighbours (an unbiased estimate).
+ const cc=new Float64Array(n).fill(NaN);let ccSampled=false;{const Wd=(n+31)>>>5,bits=new Uint32Array(n*Wd);
+  for(let v=0;v<n;v++)for(let e=off[v];e<off[v+1];e++){const u=adj[e];bits[v*Wd+(u>>>5)]|=1<<(u&31)}
+  const pc=x=>{x=x-((x>>>1)&0x55555555);x=(x&0x33333333)+((x>>>2)&0x33333333);return(((x+(x>>>4))&0x0F0F0F0F)*0x01010101)>>>24};
+  let tot=0;for(let v=0;v<n;v++)tot+=conn[v];const CAP=tot*Wd>3e8?Math.max(16,Math.floor(3e8/(n*Wd))):Infinity;ccSampled=CAP<Infinity;
+  for(let v=0;v<n;v++){const kv=conn[v];if(kv<2){continue}const step=kv>CAP?kv/CAP:1;let s=0,used=0;
+   for(let f=0;f<kv;f+=step){const u=adj[off[v]+Math.floor(f)];let c=0;for(let w=0;w<Wd;w++)c+=pc(bits[v*Wd+w]&bits[u*Wd+w]);s+=c;used++}
+   cc[v]=(s/used)/(kv-1);
+   if(performance.now()-last>30){ssProgress(.7);await ssYield();last=performance.now();if(tok!==ssVgaTok)return null}}}
  // mean depth: exact BFS from every cell, or from evenly spread samples above the budget
  const BUDGET=2.5e8,perBfs=off[n]+n,m=n*perBfs<=BUDGET?n:Math.max(48,Math.min(n,Math.floor(BUDGET/perBfs)));
  const sumD=new Float64Array(n),cnt=new Float64Array(n),dist=new Int32Array(n);
+ const entS=new Float64Array(n).fill(NaN),rentS=new Float64Array(n).fill(NaN),ctlbS=new Float64Array(n).fill(NaN),isSrc=new Uint8Array(n);
  for(let q=0;q<m;q++){const s=m===n?q:Math.floor((q+.5)*n/m);dist.fill(-1);dist[s]=0;let h=0,t=0;queue[t++]=s;
   while(h<t){const v=queue[h++];for(let e=off[v];e<off[v+1];e++){const w=adj[e];if(dist[w]<0){dist[w]=dist[v]+1;queue[t++]=w}}}
   for(let k=0;k<t;k++){const v=queue[k];if(v!==s){sumD[v]+=dist[v];cnt[v]++}}
+  {const hist=[];let td=0,c12=0;for(let k=1;k<t;k++){const d=dist[queue[k]];hist[d]=(hist[d]||0)+1;td+=d;if(d<=2)c12++}
+   const en=ssEntropy(hist,t>1?td/(t-1):0);entS[s]=en.e==null?NaN:en.e;rentS[s]=en.r==null?NaN:en.r;ctlbS[s]=c12?conn[s]/c12:NaN;isSrc[s]=1}
   if(performance.now()-last>30){ssProgress(.7+.3*(q+1)/m);await ssYield();last=performance.now();if(tok!==ssVgaTok)return null}}
  const md=new Float64Array(n),integ=new Float64Array(n);
  for(let v=0;v<n;v++){const K=compSize[comp[v]];if(!cnt[v]||K<3){md[v]=NaN;integ[v]=NaN;continue}
   md[v]=sumD[v]/cnt[v];const ra=2*(md[v]-1)/(K-2),dk=ssDk(K);integ[v]=1/Math.max(ra/dk,.01)}
+ // V16.2: entropy & controllability come from each BFS source; when the plan was sampled, every
+ // other cell takes its nearest sample's value (same visible region only)
+ if(m<n){const S_=[];for(let i=0;i<n;i++)if(isSrc[i])S_.push(i);
+  for(let v=0;v<n;v++){if(isSrc[v])continue;let b=-1,bd=Infinity;const vx=cells[2*v],vy=cells[2*v+1];
+   for(const q of S_){if(comp[q]!==comp[v])continue;const d=(cells[2*q]-vx)**2+(cells[2*q+1]-vy)**2;if(d<bd){bd=d;b=q}}
+   if(b>=0){entS[v]=entS[b];rentS[v]=rentS[b];ctlbS[v]=ctlbS[b]}}}
  // visual step depth from the entrance (just inside its exterior door, else its centre)
  let ep=null;if(ssGraph&&ssGraph.floor===curFloor&&ssGraph.entry>=0){const ex=ssGraph.ext.find(e=>e.i===ssGraph.entry);
   const z=S.objs.find(o=>o.id===ssGraph.ids[ssGraph.entry]);ep=ex?{x:ex.x,y:ex.y}:z?centerOf(z):null}
@@ -6709,7 +6772,8 @@ async function ssRunVga(){const tok=++ssVgaTok,t0=performance.now();
   iso[i]=pxToM2(Math.abs(A)/2);
   if(performance.now()-last>30){ssProgress(.95);await ssYield();last=performance.now();if(tok!==ssVgaTok)return null}}
  let walkMax=0;for(let i=0;i<n;i++)if(isFinite(walk[i])&&walk[i]>walkMax)walkMax=walk[i];
- ssVga={x0:X0,y0:Y0,c,cols,rows,cells,n,conn,md,integ,depth,walk,iso,walkMax,src,sampled:m<n?m:0,cellM,coarsened,furnBlocks,walls:ns,comps:compSize.length,
+ ssVga={x0:X0,y0:Y0,c,cols,rows,cells,n,conn,md,integ,depth,walk,iso,walkMax,src,
+  off,adj,fgrid:floor,thru,cc,ccSampled,vctrl,vctrlb:ctlbS,ent:entS,rent:rentS,agent:null,sampled:m<n?m:0,cellM,coarsened,furnBlocks,walls:ns,comps:compSize.length,
   secs:(performance.now()-t0)/1000,sig:ssSig(),floor:curFloor};
  ssStale.vga=false;ssProgress(null);ssRenderPanel();draw();return ssVga}
 function ssProgress(f){const w=$('vgaProgWrap');if(!w)return;if(f==null){w.style.display='none';return}w.style.display='block';$('vgaProg').style.width=Math.round(f*100)+'%'}
@@ -6718,11 +6782,14 @@ function ssRange(arr){let lo=Infinity,hi=-Infinity;for(const v of arr){if(v==nul
 // depth: shallow (near the entrance) is red/"hot", deep is blue -- everything else: high = red
 const ssInvert=met=>met==='depth'||met==='walk';
 const SS_TYPE_COL={a:'#4a9eda',b:'#2ecc71',c:'#f1c40f',d:'#e5534b'},SS_TYPE_TXT={a:'a · dead end',b:'b · on a branch',c:'c · on one ring',d:'d · where rings meet'};
-function ssGraphVals(met){return ssGraph.m.map(r=>met==='type'?'abcd'.indexOf(r.type):met==='r3'?r.r3:met==='depth'?r.depth:met==='conn'?r.conn:met==='choice'?r.choice:met==='control'?r.control:r.integ)}
-function ssVgaVals(met){return met==='conn'?ssVga.conn:met==='depth'?ssVga.depth:met==='walk'?ssVga.walk:met==='iso'?ssVga.iso:ssVga.integ}
+function ssGraphVals(met){return ssGraph.m.map(r=>met==='type'?'abcd'.indexOf(r.type):met==='r3'?r.r3:met==='depth'?r.depth:met==='conn'?r.conn:met==='choice'?r.choice:met==='choiceN'?r.choiceN:met==='control'?r.control:met==='ent'?r.ent:met==='rent'?r.rent:r.integ)}
+function ssVgaVals(met){const V=ssVga;if(met==='agent')return V.agent?V.agent.map(x=>Math.log1p(x)):new Float64Array(V.n).fill(NaN);
+ return met==='conn'?V.conn:met==='depth'?V.depth:met==='walk'?V.walk:met==='iso'?V.iso:met==='cc'?V.cc:met==='vctrl'?V.vctrl:met==='vctrlb'?V.vctrlb:met==='ent'?V.ent:met==='rent'?V.rent:met==='thru'?V.thru:V.integ}
 function drawSyntax(g,k){
- const showV=!!(ssVga&&ssVga.floor===curFloor&&$('vgaShow').checked),showG=!!(ssGraph&&ssGraph.floor===curFloor&&$('ssShowGraph').checked);
- if(!showV&&!showG){if(typeof ssIso!=='undefined'&&ssIso)drawIsovist(g,k);return}
+ const showV=!!(ssVga&&ssVga.floor===curFloor&&$('vgaShow').checked),showG=!!(ssGraph&&ssGraph.floor===curFloor&&$('ssShowGraph').checked),
+  showA=!!(typeof ssAxial!=='undefined'&&ssAxial&&ssAxial.floor===curFloor&&$('axShow').checked);
+ if(!showV&&!showG&&!showA){if(typeof ssIso!=='undefined'&&ssIso)drawIsovist(g,k);return}
+ if(!showV&&!showG){S.objs.forEach(o=>{if((o.type==='wall'||o.type==='door'||o.type==='window')&&layerVisible(o))drawObj(o,g,k)});drawAxial(g,k);if(typeof ssIso!=='undefined'&&ssIso)drawIsovist(g,k);return}
  const byId=new Map(S.objs.filter(isZone).map(o=>[o.id,o]));g.save();
  if(showV){const met=$('vgaMetric').value,arr=ssVgaVals(met),[lo,hi]=ssRange(arr),inv=ssInvert(met),V=ssVga,pad=.6/k;g.globalAlpha=.8;
   for(let i=0;i<V.n;i++){const v=arr[i];g.fillStyle=isFinite(v)?ssColor(inv?1-(v-lo)/((hi-lo)||1):(v-lo)/((hi-lo)||1)):'#6b6b6b';
@@ -6734,6 +6801,7 @@ function drawSyntax(g,k){
  g.globalAlpha=1;
  // keep walls/doors crisp on top of the colour wash
  S.objs.forEach(o=>{if((o.type==='wall'||o.type==='door'||o.type==='window')&&layerVisible(o))drawObj(o,g,k)});
+ if(showA)drawAxial(g,k);
  if(typeof ssIso!=='undefined'&&ssIso)drawIsovist(g,k);
  if(showG){const C=ssGraph.ids.map(id=>{const o=byId.get(id);return o?centerOf(o):null});
   ssGraph.edges.forEach(e=>{const a=C[e.i],b=C[e.j];if(!a||!b)return;const p=e.p||{x:(a.x+b.x)/2,y:(a.y+b.y)/2};
@@ -6745,9 +6813,14 @@ function drawSyntax(g,k){
   C.forEach((c0,i)=>{if(!c0)return;const v=vals[i],m=ssGraph.m[i];
    g.fillStyle=met==='type'?SS_TYPE_COL[m.type]:v==null?'#6b6b6b':ssColor(inv?1-(v-lo)/((hi-lo)||1):(v-lo)/((hi-lo)||1));g.strokeStyle='#fff';g.lineWidth=2/k;
    g.beginPath();g.arc(c0.x,c0.y,r,0,Math.PI*2);g.fill();g.stroke();
-   if(i===ssGraph.entry){g.strokeStyle='#111';g.lineWidth=2.5/k;g.beginPath();g.arc(c0.x,c0.y,r+4/k,0,Math.PI*2);g.stroke()}
+   const outLink=ssGraph.car?ssGraph.carLinks.includes(i):i===ssGraph.entry;
+   if(outLink){g.strokeStyle='#111';g.lineWidth=2.5/k;g.beginPath();g.arc(c0.x,c0.y,r+4/k,0,Math.PI*2);g.stroke()}
    g.fillStyle='#fff';g.font=`700 ${11/k}px Segoe UI`;g.textAlign='center';g.textBaseline='middle';
-   g.fillText(i===ssGraph.entry?'IN':m.depth==null?'×':String(m.depth),c0.x,c0.y+.5/k)});
+   g.fillText(!ssGraph.car&&i===ssGraph.entry?'IN':m.depth==null?'×':String(m.depth),c0.x,c0.y+.5/k)});
+  // V16.2: non-convex zones -- dashed orange outline
+  (ssGraph.convex||[]).forEach((cv,i)=>{if(cv>=.97)return;const o=byId.get(ssGraph.ids[i]);if(!o)return;const p=pts(o);
+   g.setLineDash([8/k,5/k]);g.strokeStyle='#e6a23c';g.lineWidth=2.5/k;g.beginPath();p.forEach((q,j)=>j?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.stroke()});
+  g.setLineDash([]);
   g.textBaseline='alphabetic'}
  g.restore()}
 function ssSetMsg(id,t){const e=$(id);if(e)e.innerHTML=t}
@@ -6763,7 +6836,10 @@ function ssRenderPanel(){if(!$('pSyn'))return;ssRenderEntry();
    `${G.ids.length} zones · ${G.edges.length} connections (${nDoor} door, ${nOpen} open, ${nOv} overlap). Entrance: <b>${esc(G.names[G.entry]||'–')}</b> <span class="sub">(${G.entrySrc})</span>.`+
    (G.walls===0?'<br>No walls drawn, so every touching zone counts as connected.':'')+
    (unreach?`<br><b>${unreach} zone(s) can't be reached from the entrance</b> (shown ×) — missing door or opening?`:'')+
-   (iso?`<br>${iso} zone(s) connect to nothing at all.`:''));
+   (iso?`<br>${iso} zone(s) connect to nothing at all.`:'')+
+   (G.car?`<br>Outside (carrier) node linked to ${G.carLinks.length} zone(s): ${G.carLinks.map(i=>esc(G.names[i])).join(', ')}. Depth counts from outside, so the entrance is depth 1.`:'')+
+   (()=>{const nc=G.convex.map((c,i)=>({c,i})).filter(o=>o.c<.97);return nc.length?`<br><b style="color:#e6a23c">${nc.length} zone(s) are not convex</b> (dashed orange on the plan): ${nc.map(o=>`${esc(G.names[o.i])} ${Math.round(o.c*100)}%`).join(', ')}. A convex map needs convex spaces &mdash; split each one where it bends for a true result.`:'<br>All zones are convex ✔'})());
+  $('thSsR').textContent='R'+G.radius;
   const rows=G.m.map((r,i)=>({r,i})).sort((a,b)=>(b.r.integ||0)-(a.r.integ||0));
   rows.forEach(({r,i})=>{const tr=document.createElement('tr');tr.style.cursor='pointer';
    tr.innerHTML=`<td>${esc(G.names[i])}${i===G.entry?' <span class="sub">(in)</span>':''}</td><td class="n"><span class="ssType" style="background:${SS_TYPE_COL[r.type]}">${r.type}</span></td><td class="n">${r.conn}</td><td class="n">${r.depth==null?'×':r.depth}</td><td class="n">${ssFmt(r.integ,2)}</td><td class="n">${ssFmt(r.r3,2)}</td>`;
@@ -6775,42 +6851,57 @@ function ssRenderPanel(){if(!$('pSyn'))return;ssRenderEntry();
    (V.comps>1?`<br>${V.comps} separate visible regions — some areas can't see into each other at all.`:'')+
    (V.walkMax?`<br>Farthest point is <b>${V.walkMax.toFixed(1)} m</b> walk from the entrance (around walls, through doors). A planning check only — not a code-compliant egress calculation.`:'')+
    (!S.verified?'<br><b>Scale not verified</b> — grid size in metres may be off.':''))}
+ if(typeof ssAxial!=='undefined'&&ssAxial){const A=ssAxial;ssSetMsg('axMsg',(ssStale.ax?'<b style="color:#e5534b">⚠ Plan changed since this ran — re-run to update.</b><br>':'')+
+   `<b>${A.lines.length}</b> axial lines (from ${A.cand.toLocaleString()} candidates between ${A.corners} corners) · <b>${A.seg.length}</b> segments · ${A.secs.toFixed(1)} s.<br>`+
+   `Covers ${A.covered} of ${A.items} zones + connections${A.covered<A.items?' — the rest have no clear straight line through them (check doors and openings)':''}.`+
+   (A.groups>1?`<br>${A.groups} separate groups of lines — some parts can't be reached in straight lines.`:'')+
+   `<br>Axial intelligibility r² = ${A.intellig==null?'–':A.intellig.toFixed(2)} (${ssR2Words(A.intellig)}).`)}
+ if(ssVga&&ssVga.ccSampled)ssSetMsg('vgaMsg',$('vgaMsg').innerHTML+'<br>Clustering estimated from a sample of each point\'s neighbours (large plan).');
  ssRenderLegend();if(typeof ssRenderReady==='function')ssRenderReady()}
 function ssRenderLegend(){const el=$('ssLegend');if(!el)return;
- const useV=ssVga&&$('vgaShow').checked,useG=!useV&&ssGraph&&$('ssShowGraph').checked;
+ const useV=ssVga&&$('vgaShow').checked,useA=!useV&&typeof ssAxial!=='undefined'&&ssAxial&&$('axShow').checked,useG=!useV&&!useA&&ssGraph&&$('ssShowGraph').checked;
+ if(useA){const met=$('axMetric').value,vals=ssAxVals(met),[lo,hi]=ssRange(vals),inv=met==='seg_amd';
+  el.innerHTML=`<div class="sub" style="margin-bottom:4px">${esc($('axMetric').selectedOptions[0].textContent)} (lines)</div><div style="height:10px;border-radius:5px;background:linear-gradient(90deg,${SS_PAL[0]},${SS_PAL[8]},${SS_PAL[16]},${SS_PAL[24]},${SS_PAL[32]})"></div>`+
+  `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px"><span>${inv?ssFmt(hi,2)+' (deep)':ssFmt(lo,2)+' (low)'}</span><span>${inv?ssFmt(lo,2)+' (shallow)':ssFmt(hi,2)+' (high)'}</span></div>`;return}
  if(!useV&&!useG){el.innerHTML='<div class="sub">Run an analysis to see the colour key.</div>';return}
  const met=useV?$('vgaMetric').value:$('ssMetric').value,vals=useV?ssVgaVals(met):ssGraphVals(met),[lo,hi]=ssRange(vals),inv=ssInvert(met);
  if(!useV&&met==='type'){el.innerHTML='<div class="sub" style="margin-bottom:4px">Space type (Hillier)</div>'+'abcd'.split('').map(t=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0"><span class="ssType" style="background:${SS_TYPE_COL[t]}">${t}</span>${SS_TYPE_TXT[t].slice(4)} <span class="sub">(${ssGraph.m.filter(r=>r.type===t).length})</span></div>`).join('');return}
  const name=useV?$('vgaMetric').selectedOptions[0].textContent:$('ssMetric').selectedOptions[0].textContent;
- const d=met==='depth'||met==='conn'?0:met==='walk'||met==='iso'?1:2,u=met==='walk'?' m':met==='iso'?' m²':'';
+ const d=met==='depth'||met==='conn'||met==='thru'?0:met==='walk'||met==='iso'?1:2,u=met==='walk'?' m':met==='iso'?' m²':met==='agent'?' (log)':'';
  el.innerHTML=`<div class="sub" style="margin-bottom:4px">${esc(name)}${useV?' (heatmap)':''}</div><div style="height:10px;border-radius:5px;background:linear-gradient(90deg,${SS_PAL[0]},${SS_PAL[8]},${SS_PAL[16]},${SS_PAL[24]},${SS_PAL[32]})"></div>`+
   `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px"><span>${inv?ssFmt(hi,d)+u+(met==='walk'?' (far)':' (deep)'):ssFmt(lo,d)+u+' (low)'}</span><span>${inv?ssFmt(lo,d)+u+(met==='walk'?' (near)':' (shallow)'):ssFmt(hi,d)+u+' (high)'}</span></div>`}
 function ssOnSync(){if(!$('pSyn'))return;if($('pSyn').classList.contains('on'))ssRenderEntry();
- if(!ssGraph&&!ssVga)return;const sig=ssSig(),g0=ssStale.graph,v0=ssStale.vga;
- if(ssGraph)ssStale.graph=ssGraph.sig!==sig;if(ssVga)ssStale.vga=ssVga.sig!==sig;
- if(g0!==ssStale.graph||v0!==ssStale.vga)ssRenderPanel()}
+ const hasA=typeof ssAxial!=='undefined'&&ssAxial;if(!ssGraph&&!ssVga&&!hasA)return;const sig=ssSig(),g0=ssStale.graph,v0=ssStale.vga,a0=ssStale.ax;
+ if(ssGraph)ssStale.graph=ssGraph.sig!==sig;if(ssVga)ssStale.vga=ssVga.sig!==sig;if(hasA)ssStale.ax=ssAxial.sig!==sig;
+ if(g0!==ssStale.graph||v0!==ssStale.vga||a0!==ssStale.ax)ssRenderPanel()}
 function ssJustifiedSVG(){if(!ssGraph)return null;const G=ssGraph,k=G.ids.length,met=$('ssMetric').value==='depth'?'integ':$('ssMetric').value;
- const vals=ssGraphVals(met),[lo,hi]=ssRange(vals),lv={};G.m.forEach((r,i)=>{const L=r.depth==null?-1:r.depth;(lv[L]=lv[L]||[]).push(i)});
+ // V16.2: with the carrier on, the outside is the root (depth 0) and is node k
+ const hasC=!!G.car,N=k+(hasC?1:0),adj=hasC?G.adjAll:G.adj,dep=i=>i===k?0:G.m[i].depth,name=i=>i===k?'Outside':G.names[i];
+ const vals=ssGraphVals(met),[lo,hi]=ssRange(vals),lv={};for(let i=0;i<N;i++){const d=dep(i),L=d==null?-1:d;(lv[L]=lv[L]||[]).push(i)}
  const levels=Object.keys(lv).map(Number).filter(L=>L>=0).sort((a,b)=>a-b),maxL=levels.length?levels[levels.length-1]:0,hasU=!!lv[-1];
- const pos=new Array(k);levels.forEach(L=>{let row=lv[L];
-  if(L>0)row=row.map(i=>{const ps=G.adj[i].filter(j=>G.m[j].depth===L-1&&pos[j]);return{i,b:ps.length?ps.reduce((a,j)=>a+pos[j].x,0)/ps.length:1e9}}).sort((a,b)=>a.b-b.b).map(o=>o.i);
+ const pos=new Array(N);levels.forEach(L=>{let row=lv[L];
+  if(L>0)row=row.map(i=>{const ps=adj[i].filter(j=>dep(j)===L-1&&pos[j]);return{i,b:ps.length?ps.reduce((a,j)=>a+pos[j].x,0)/ps.length:1e9}}).sort((a,b)=>a.b-b.b).map(o=>o.i);
   lv[L]=row});
  const widest=Math.max(1,...Object.values(lv).map(r=>r.length)),W=Math.max(420,widest*110+80),rowsN=maxL+1+(hasU?1:0),H=rowsN*100+90;
  Object.keys(lv).map(Number).forEach(L=>{const row=lv[L],y=L<0?60:H-60-L*100;row.forEach((i,j)=>{pos[i]={x:W/2+(j-(row.length-1)/2)*110,y}})});
  const P=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Arial, sans-serif">`,`<rect width="${W}" height="${H}" fill="#fff"/>`,
-  `<text x="14" y="24" font-size="15" font-weight="700" fill="#222">Justified graph — entrance: ${esc(G.names[G.entry]||'')}</text>`];
+  `<text x="14" y="24" font-size="15" font-weight="700" fill="#222">Justified graph — root: ${hasC?'outside (carrier)':esc(G.names[G.entry]||'')}</text>`];
  levels.forEach(L=>P.push(`<text x="12" y="${H-56-L*100}" font-size="11" fill="#888">depth ${L}</text>`));
  if(hasU)P.push(`<text x="12" y="64" font-size="11" fill="#c0392b">not reachable</text>`);
  G.edges.forEach(e=>{const a=pos[e.i],b=pos[e.j];if(!a||!b)return;P.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#555" stroke-width="1.6"${e.kind==='door'?'':e.kind==='open'?' stroke-dasharray="6 4"':' stroke-dasharray="2 4"'}/>`)});
- G.ids.forEach((id,i)=>{const p=pos[i];if(!p)return;const v=vals[i],fill=v==null?'#999':ssColor((v-lo)/((hi-lo)||1)),m=G.m[i];
+ if(hasC)G.carLinks.forEach(i=>{const a=pos[k],b=pos[i];if(a&&b)P.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#555" stroke-width="1.6"/>`)});
+ if(hasC&&pos[k]){const p=pos[k];P.push(`<g><title>Outside (carrier) — linked to ${G.carLinks.length} zone(s)</title><circle cx="${p.x}" cy="${p.y}" r="18" fill="#222" stroke="#fff" stroke-width="2"/>`+
+  `<line x1="${p.x-9}" y1="${p.y}" x2="${p.x+9}" y2="${p.y}" stroke="#fff" stroke-width="2"/><line x1="${p.x}" y1="${p.y-9}" x2="${p.x}" y2="${p.y+9}" stroke="#fff" stroke-width="2"/>`+
+  `<text x="${p.x}" y="${p.y+34}" font-size="10.5" fill="#333" text-anchor="middle">Outside</text></g>`)}
+ G.ids.forEach((id,i)=>{const p=pos[i];if(!p)return;const v=vals[i],fill=v==null?'#999':ssColor((v-lo)/((hi-lo)||1)),m=G.m[i],root=!hasC&&i===G.entry;
   P.push(`<g><title>${esc(G.names[i])} — connectivity ${m.conn}, depth ${m.depth==null?'unreachable':m.depth}, integration ${ssFmt(m.integ,2)}, choice ${ssFmt(m.choice,1)}</title>`+
-   `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${i===G.entry?'#111':'#fff'}" stroke-width="${i===G.entry?3:2}"/>`+
-   `<text x="${p.x}" y="${p.y+4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${i===G.entry?'IN':esc(String(m.conn))}</text>`+
-   `<text x="${p.x}" y="${p.y+34}" font-size="10.5" fill="#333" text-anchor="middle">${esc(G.names[i].length>16?G.names[i].slice(0,15)+'…':G.names[i])}</text></g>`)});
+   `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${root?'#111':'#fff'}" stroke-width="${root?3:2}"/>`+
+   `<text x="${p.x}" y="${p.y+4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${root?'IN':esc(String(m.conn))}</text>`+
+   `<text x="${p.x}" y="${p.y+34}" font-size="10.5" fill="#333" text-anchor="middle">${esc(name(i).length>16?name(i).slice(0,15)+'…':name(i))}</text></g>`)});
  P.push('</svg>');return P.join('')}
 function ssCsv(){if(!ssGraph)return null;const G=ssGraph,q=s=>`"${String(s).replace(/"/g,'""')}"`;
- const L=[['Zone','Category','Area m2','Space type','Connectivity','Step depth from entrance','Mean depth','RA','RRA','Integration (HH)','Local integration R3','Choice','Control','Entrance'].join(',')];
- G.m.forEach((r,i)=>L.push([q(G.names[i]),q((G.cats||[])[i]||''),pxToM2(G.areas[i]).toFixed(2),r.type,r.conn,r.depth==null?'':r.depth,ssFmt(r.md,3),ssFmt(r.ra,4),ssFmt(r.rra,4),ssFmt(r.integ,3),ssFmt(r.r3,3),ssFmt(r.choice,2),ssFmt(r.control,3),i===G.entry?'yes':''].join(',')));
+ const L=[['Zone','Category','Area m2','Space type','Connectivity','Step depth from entrance','Mean depth','RA','RRA','Integration (HH)','Local integration R'+(G.radius||3),'Choice','Normalised choice','Control','Entropy','Relativised entropy','Convexity (area/hull)','Linked to outside'].join(',')];
+ G.m.forEach((r,i)=>L.push([q(G.names[i]),q((G.cats||[])[i]||''),pxToM2(G.areas[i]).toFixed(2),r.type,r.conn,r.depth==null?'':r.depth,ssFmt(r.md,3),ssFmt(r.ra,4),ssFmt(r.rra,4),ssFmt(r.integ,3),ssFmt(r.r3,3),ssFmt(r.choice,2),ssFmt(r.choiceN,4),ssFmt(r.control,3),ssFmt(r.ent,3),ssFmt(r.rent,3),ssFmt((G.convex||[])[i],3),(G.car?G.carLinks.includes(i):i===G.entry)?'yes':''].join(',')));
  return L.join('\n')}
 // ---- V15.5: readings -- intelligibility, synergy, integration by function ----
 const SS_EXPECT={'Public':'high','Circulation':'high','Retail / Concession':'high','Back-of-House':'low','Mechanical / Electrical':'low','Storage':'low'};
@@ -6828,6 +6919,14 @@ function ssRenderReadings(){const el=$('ssReadings');if(!el)return;if(!ssGraph||
  // integration by function
  const byCat={};M.forEach((r,i)=>{if(r.integ==null)return;const c=(ssGraph.cats||[])[i]||'Other';(byCat[c]=byCat[c]||[]).push(r.integ)});
  const rows=Object.entries(byCat).map(([c,v])=>({c,n:v.length,mean:v.reduce((a,b)=>a+b,0)/v.length})).sort((a,b)=>b.mean-a.mean);
+ // V16.2: Hillier's difference factor (Hillier, Hanson & Graham 1987) over the mean RA of each
+ // function. H = -sum p ln p, p = RA_f / sum RA, H* = (H - ln(n-1)) / (ln n - ln(n-1)). For 3
+ // functions that is the published (H - ln2)/(ln3 - ln2); for other counts the same bounds are
+ // generalised. Near 1 = functions sit at the same depth (weak genotype); lower = clearly separated.
+ const raBy={};M.forEach((r,i)=>{if(r.ra==null)return;const c=(ssGraph.cats||[])[i]||'Other';(raBy[c]=raBy[c]||[]).push(r.ra)});
+ const raM=Object.values(raBy).map(v=>v.reduce((a,b)=>a+b,0)/v.length).filter(x=>x>0);let hf=null,hfStar=null;
+ if(raM.length>=2){const T=raM.reduce((a,b)=>a+b,0);hf=-raM.reduce((a,x)=>a+(x/T)*Math.log(x/T),0);const nn=raM.length;hfStar=(hf-Math.log(nn-1))/(Math.log(nn)-Math.log(nn-1))}
+ const ents=M.map(r=>r.ent).filter(x=>x!=null),entMean=ents.length?ents.reduce((a,b)=>a+b,0)/ents.length:null;
  const third=Math.max(1,Math.ceil(rows.length/3)),flags=[];
  rows.forEach((r,i)=>{const e=SS_EXPECT[r.c];if(rows.length<3||!e)return;
   if(e==='high'&&i>=rows.length-third)flags.push(`⚠ <b>${esc(r.c)}</b> spaces are among the most <i>segregated</i> — hard to find / reach for visitors.`);
@@ -6835,6 +6934,8 @@ function ssRenderReadings(){const el=$('ssReadings');if(!el)return;if(!ssGraph||
  el.innerHTML=`<h4>Readings</h4>
   <div class="ssRead"><b>Intelligibility</b> r² = ${ri==null?'–':ri.toFixed(2)} <span class="sub">(${ssR2Words(ri)})</span><div class="sub">How well what you can see locally (connectivity) predicts how central a room really is (integration). High = easy to find your way.</div>${ssScatterSvg(conn,integ,'connectivity','integration')}</div>
   <div class="ssRead"><b>Synergy</b> r² = ${rs==null?'–':rs.toFixed(2)} <span class="sub">(${ssR2Words(rs)})</span><div class="sub">Whether local structure (R3) agrees with the whole-plan structure. High = the parts and the whole work the same way.</div></div>
+  <div class="ssRead"><b>Difference factor</b> H* = ${hfStar==null?'–':hfStar.toFixed(2)} <span class="sub">(${raM.length} functions${raM.length===3?', Hillier exact':', Hillier bounds generalised'})</span><div class="sub">Do the functions sit at different depths? Near 1 = all functions equally deep (no clear pattern). Lower = the layout strongly separates them &mdash; a clear "genotype". Needs room categories.</div></div>
+  <div class="ssRead"><b>Mean entropy</b> ${ssFmt(entMean,2)} bits<div class="sub">How evenly rooms are spread over depth levels, seen from each room. Low = a few deep chains (ordered, hierarchical); high = rooms spread over many depths.</div></div>
   <div class="ssRead"><b>Space types</b> &nbsp;${types}<div class="sub">a dead ends · b branches (no way round) · c on one loop · d where loops meet. Many c/d = more route choice; mostly a/b = a deep tree.</div></div>
   <div class="ssRead"><b>Integration by function</b>${rows.length?`<table style="margin-top:4px"><tr><th>Category</th><th class="n">Rooms</th><th class="n">Mean integ.</th></tr>${rows.map(r=>`<tr><td>${esc(r.c)}</td><td class="n">${r.n}</td><td class="n">${r.mean.toFixed(2)}</td></tr>`).join('')}</table>`:'<div class="sub">Name rooms and give them categories to see this.</div>'}
    ${flags.length?`<div style="margin-top:6px;font-size:12px;line-height:1.5">${flags.join('<br>')}</div>`:rows.length>=3?'<div class="sub" style="margin-top:4px">✔ Public / circulation spaces are integrated and back-of-house ones are tucked away, as expected.</div>':''}</div>`}
@@ -6875,12 +6976,190 @@ $('bVgaRun').onclick=()=>{ssRunVga().catch(e=>{ssProgress(null);ssSetMsg('vgaMsg
 $('ssEntry').onchange=e=>{S.ssEntryId=e.target.value||null;if(ssGraph)ssRunGraph()};
 $('ssOpenEdges').onchange=()=>{if(ssGraph)ssRunGraph()};
 ['ssMetric','ssShowGraph','vgaMetric','vgaShow'].forEach(id=>$(id).onchange=()=>{ssRenderLegend();draw()});
-$('bSsClear').onclick=()=>{ssVgaTok++;ssGraph=null;ssVga=null;ssStale={graph:false,vga:false};ssProgress(null);ssSetMsg('ssMsg','');ssSetMsg('vgaMsg','');ssRenderPanel();draw()};
+$('bSsClear').onclick=()=>{ssVgaTok++;if(typeof ssAxTok!=='undefined')ssAxTok++;ssGraph=null;ssVga=null;if(typeof ssAxial!=='undefined')ssAxial=null;ssStale={graph:false,vga:false,ax:false};ssProgress(null);['ssMsg','vgaMsg','axMsg','agMsg'].forEach(id=>ssSetMsg(id,''));ssRenderPanel();draw()};
 $('bSsCsv').onclick=()=>{const c=ssCsv();if(!c){toast('Run the room-graph analysis first');return}dl('space_syntax.csv',URL.createObjectURL(new Blob([c],{type:'text/csv'})))};
 $('bSsJgraph').onclick=()=>{const s=ssJustifiedSVG();if(!s){toast('Run the room-graph analysis first');return}$('ssJBody').innerHTML=s;$('ssJModal').style.display='flex'};
 $('bSsJClose').onclick=()=>{$('ssJModal').style.display='none'};
 $('bSsJDl').onclick=()=>{const s=ssJustifiedSVG();if(s)dl('justified_graph.svg',URL.createObjectURL(new Blob([s],{type:'image/svg+xml'})))};
 document.querySelector('[data-p="pSyn"]').addEventListener('click',ssRenderPanel);
+
+// ========================================================================
+// V16.2: Space syntax -- (C) axial map + angular segment analysis, (D) agent analysis.
+// (C) Axial map (Hillier & Hanson 1984): the fewest, longest straight lines that together pass
+//     through every convex space (zone) and every connection between them. Built the way
+//     depthmap's "all-line map" starts: every pair of boundary corners (wall ends, door jambs,
+//     corners of the zoned floor) that can see each other gives a candidate line, extended both
+//     ways until it hits a wall or leaves the floor. A line "covers" each zone it runs through and
+//     each connection it crosses (two zones it passes straight from one into the other). Greedy
+//     set cover picks lines (most new items first; ties go to lines that cross lines already picked,
+//     then to longer ones), redundant lines are pruned, and extra lines are added if needed to join
+//     separate groups. Axial graph: lines that cross are linked. Measures as for the room graph.
+//     Segment map: lines are cut where they cross; segments meeting at a crossing are linked with a
+//     cost equal to the turn (90° = 1, straight on = 0). Angular analysis at radius n gives angular
+//     mean depth, NAIN = NC^1.2 / (TD+2) and NACH = log(CH+1) / log(TD+3) (Hillier, Yang & Turner 2012).
+// (D) Agents (Turner & Penn 2002, "EVA"): on the VGA grid each agent looks within a 170° field of
+//     view, picks a random cell it can see, walks 3 steps toward it, then looks again. Footfall =
+//     steps taken on each cell.
+// ========================================================================
+var ssAxial=null,ssAxTok=0;ssStale.ax=false;
+function ssSegHitStrict(ax,ay,bx,by,B){const dx=bx-ax,dy=by-ay;for(let i=0;i<B.length;i++){const s=B[i],ex=s[2]-s[0],ey=s[3]-s[1],den=dx*ey-dy*ex;if(den>-1e-12&&den<1e-12)continue;
+  const fx=s[0]-ax,fy=s[1]-ay,t=(fx*ey-fy*ex)/den,u=(fx*dy-fy*dx)/den;if(t>1e-6&&t<1-1e-6&&u>1e-6&&u<1-1e-6)return true}return false}
+function ssRayHitStrict(ax,ay,dx,dy,B,maxT){let best=maxT;for(let i=0;i<B.length;i++){const s=B[i],ex=s[2]-s[0],ey=s[3]-s[1],den=dx*ey-dy*ex;if(den>-1e-12&&den<1e-12)continue;
+  const fx=s[0]-ax,fy=s[1]-ay,t=(fx*ey-fy*ex)/den,u=(fx*dy-fy*dx)/den;if(t>1e-6&&t<best&&u>1e-6&&u<1-1e-6)best=t}return best}
+// V16.2: grid index over blocking segments -- strict segment / ray tests only look at the cells
+// the query passes through (DDA walk), so big plans with thousands of wall edges stay fast.
+function ssSegIndex(B,cs){let X0=Infinity,Y0=Infinity,X1=-Infinity,Y1=-Infinity;B.forEach(s=>{X0=Math.min(X0,s[0],s[2]);Y0=Math.min(Y0,s[1],s[3]);X1=Math.max(X1,s[0],s[2]);Y1=Math.max(Y1,s[1],s[3])});
+ X0-=cs;Y0-=cs;const nx=Math.max(1,Math.ceil((X1-X0)/cs)+1),ny=Math.max(1,Math.ceil((Y1-Y0)/cs)+1),bins=new Array(nx*ny),stamp=new Int32Array(B.length);let sid=0;
+ B.forEach((s,i)=>{const gx0=Math.floor((Math.min(s[0],s[2])-X0)/cs),gx1=Math.floor((Math.max(s[0],s[2])-X0)/cs),gy0=Math.floor((Math.min(s[1],s[3])-Y0)/cs),gy1=Math.floor((Math.max(s[1],s[3])-Y0)/cs);
+  for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++)(bins[gy*nx+gx]||(bins[gy*nx+gx]=[])).push(i)});
+ // walk cells from (ax,ay) along (dx,dy) up to tMax; visit(list) returns a hit t or Infinity; stop once a hit lies inside the cells walked so far
+ const walk=(ax,ay,dx,dy,tMax,test)=>{sid++;let gx=Math.floor((ax-X0)/cs),gy=Math.floor((ay-Y0)/cs);const sx=dx>0?1:dx<0?-1:0,sy=dy>0?1:dy<0?-1:0;
+  const tdx=sx?cs/Math.abs(dx):Infinity,tdy=sy?cs/Math.abs(dy):Infinity;let tx=sx?((sx>0?(gx+1)*cs+X0:gx*cs+X0)-ax)/dx:Infinity,ty=sy?((sy>0?(gy+1)*cs+Y0:gy*cs+Y0)-ay)/dy:Infinity;let best=Infinity;
+  for(let g=0;g<nx+ny+4;g++){if(gx>=0&&gy>=0&&gx<nx&&gy<ny){const L=bins[gy*nx+gx];if(L)for(const i of L){if(stamp[i]===sid)continue;stamp[i]=sid;const t=test(B[i]);if(t<best)best=t}}
+   const tn=Math.min(tx,ty);if(best<=tn||tn>tMax)break;if(tx<ty){gx+=sx;tx+=tdx}else{gy+=sy;ty+=tdy}}return best};
+ return{hit:(ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(!L)return false;return walk(ax,ay,dx/L,dy/L,L,s=>{const ex=s[2]-s[0],ey=s[3]-s[1],den=dx*ey-dy*ex;if(den>-1e-12&&den<1e-12)return Infinity;
+   const fx=s[0]-ax,fy=s[1]-ay,t=(fx*ey-fy*ex)/den,u=(fx*dy-fy*dx)/den;return t>1e-6&&t<1-1e-6&&u>1e-6&&u<1-1e-6?t*L:Infinity})<Infinity},
+  ray:(ax,ay,dx,dy,maxT)=>Math.min(maxT,walk(ax,ay,dx,dy,maxT,s=>{const ex=s[2]-s[0],ey=s[3]-s[1],den=dx*ey-dy*ex;if(den>-1e-12&&den<1e-12)return Infinity;
+   const fx=s[0]-ax,fy=s[1]-ay,t=(fx*ey-fy*ex)/den,u=(fx*dy-fy*dx)/den;return t>1e-6&&u>1e-6&&u<1-1e-6?t:Infinity})),
+  near:(px,py,r)=>{const gx=Math.floor((px-X0)/cs),gy=Math.floor((py-Y0)/cs);for(let y=gy-1;y<=gy+1;y++)for(let x=gx-1;x<=gx+1;x++){if(x<0||y<0||x>=nx||y>=ny)continue;const L=bins[y*nx+x];if(L)for(const i of L)if(ssPtSegD(px,py,B[i])<r)return true}return false}}}
+function ssPtSegD(px,py,s){const ex=s[2]-s[0],ey=s[3]-s[1],L2=ex*ex+ey*ey;let t=L2?((px-s[0])*ex+(py-s[1])*ey)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-s[0]-t*ex,py-s[1]-t*ey)}
+// do two axial lines cross (or one end on the other, within tol px)? returns {t,u} params or null
+function ssLineX(a,b,tol){const dx=a.b.x-a.a.x,dy=a.b.y-a.a.y,ex=b.b.x-b.a.x,ey=b.b.y-b.a.y,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)return null;
+ const fx=b.a.x-a.a.x,fy=b.a.y-a.a.y,t=(fx*ey-fy*ex)/den,u=(fx*dy-fy*dx)/den,La=Math.hypot(dx,dy),Lb=Math.hypot(ex,ey),ta=tol/La,tb=tol/Lb;
+ return t>=-ta&&t<=1+ta&&u>=-tb&&u<=1+tb?{t:Math.max(0,Math.min(1,t)),u:Math.max(0,Math.min(1,u))}:null}
+async function ssRunAxial(){const tok=++ssAxTok,t0=performance.now();
+ const zs=ssZones();if(zs.length<1){ssAxial=null;ssSetMsg('axMsg','Draw some zones first.');ssRenderPanel();draw();return null}
+ ssSetMsg('axMsg','Finding candidate lines…');await ssYield();
+ const G=ssBuildGraph($('ssOpenEdges').checked),k=G.zs.length,polys=G.polys,bbs=polys.map(ssBBox),areas=G.areas,B=[],V=[],nud=mPx(.01);
+ // walls with their real thickness (both faces + end caps), so lines pass between door jambs, not
+ // through them. Each corner also gives a candidate point nudged 1 cm out into free space, so a line
+ // that grazes a corner can't carry on inside the wall.
+ ssWallSolids().forEach(w=>{const dx=w.b.x-w.a.x,dy=w.b.y-w.a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,h=w.ht,
+  p=[[w.a.x+nx*h,w.a.y+ny*h,-1,1],[w.b.x+nx*h,w.b.y+ny*h,1,1],[w.b.x-nx*h,w.b.y-ny*h,1,-1],[w.a.x-nx*h,w.a.y-ny*h,-1,-1]];
+  for(let q=0;q<4;q++){const r=p[(q+1)%4];B.push([p[q][0],p[q][1],r[0],r[1]]);V.push({x:p[q][0]+(ux*p[q][2]+nx*p[q][3])*nud,y:p[q][1]+(uy*p[q][2]+ny*p[q][3])*nud})}});
+ {let loops=[];try{loops=unionPolys(G.zs.map(o=>ensureCCW(pts(o))))}catch(e){loops=[]}
+  loops.forEach(L=>{const n=L.length;let sa=0;for(let i=0;i<n;i++){const j=(i+1)%n;sa+=L[i].x*L[j].y-L[j].x*L[i].y}const sg=sa>0?1:-1;L.forEach((p,i)=>{const q=L[(i+1)%n],o=L[(i-1+n)%n];B.push([p.x,p.y,q.x,q.y]);
+   // inward bisector of the two edges meeting here (left normals of a CCW loop point inside)
+   const e1=Math.hypot(p.x-o.x,p.y-o.y)||1,e2=Math.hypot(q.x-p.x,q.y-p.y)||1,n1x=-(p.y-o.y)/e1*sg,n1y=(p.x-o.x)/e1*sg,n2x=-(q.y-p.y)/e2*sg,n2y=(q.x-p.x)/e2*sg;
+   let bx=n1x+n2x,by=n1y+n2y;const bl=Math.hypot(bx,by);if(bl<1e-9){bx=n1x;by=n1y}else{bx/=bl;by/=bl}V.push({x:p.x+bx*nud,y:p.y+by*nud})})})}
+ const IX=ssSegIndex(B,mPx(1));
+ const zoneAt=(x,y)=>{let best=-1,ba=Infinity;for(let i=0;i<k;i++){const b=bbs[i];if(x<b.x0||x>b.x1||y<b.y0||y>b.y1)continue;if(areas[i]<ba&&inPoly({x,y},polys[i])){best=i;ba=areas[i]}}return best};
+ const edgeKey=new Set(G.edges.map(e=>e.i+','+e.j));
+ // corners inside the floor only (wall corners buried in another wall or outside are useless)
+ {const keep=V.filter(v=>zoneAt(v.x,v.y)>=0&&!IX.near(v.x,v.y,nud*.5));V.length=0;keep.forEach(v=>V.push(v))}
+ let X0=Infinity,Y0=Infinity,X1=-Infinity,Y1=-Infinity;bbs.forEach(b=>{X0=Math.min(X0,b.x0);Y0=Math.min(Y0,b.y0);X1=Math.max(X1,b.x1);Y1=Math.max(Y1,b.y1)});
+ const maxT=Math.hypot(X1-X0,Y1-Y0)+mPx(1),step=mPx(.1),gapMax=mPx(.4),nearWall=mPx(.05),minLen=mPx(.6);
+ // walk a line, clipping where it leaves the floor for more than 40 cm; also returns zone sequence
+ // runs = [{z, deep}] of zones passed, in order (short gaps between zones are skipped). A run is
+ // "deep" if the line gets 25 cm inside the zone's own outline -- just grazing a doorway (zones
+ // reach the wall centreline) doesn't count as passing through the room.
+ const clear=mPx(.25),zEdges=polys.map(P=>P.map((p,i)=>{const q=P[(i+1)%P.length];return[p.x,p.y,q.x,q.y]}));
+ const inside=(x,y,z)=>{for(const e of zEdges[z])if(ssPtSegD(x,y,e)<clear)return false;return true};
+ const trace=(ax,ay,dx,dy,t1)=>{let out=0,lastIn=0;const runs=[];for(let t=0;t<=t1;t+=step){const x=ax+dx*t,y=ay+dy*t,z=zoneAt(x,y);
+   if(z<0){out+=step;if(out>gapMax)return{tEnd:lastIn,runs};continue}out=0;lastIn=t;let r=runs[runs.length-1];if(!r||r.z!==z){r={z,deep:false};runs.push(r)}
+   if(!r.deep&&inside(x,y,z))r.deep=true}return{tEnd:t1,runs}};
+ const cand=[],seen=new Set(),nV=V.length;let last=performance.now();
+ for(let i=0;i<nV;i++){for(let j=i+1;j<nV;j++){const A=V[i],Bv=V[j],L=Math.hypot(Bv.x-A.x,Bv.y-A.y);if(L<mPx(.3))continue;
+   const mx=(A.x+Bv.x)/2,my=(A.y+Bv.y)/2;if(zoneAt(mx,my)<0)continue;
+   if(IX.hit(A.x,A.y,Bv.x,Bv.y))continue;
+   let onWall=false;for(const f of [.25,.5,.75])if(IX.near(A.x+(Bv.x-A.x)*f,A.y+(Bv.y-A.y)*f,nearWall)){onWall=true;break}if(onWall)continue;
+   const dx=(Bv.x-A.x)/L,dy=(Bv.y-A.y)/L;
+   const tp=IX.ray(mx,my,dx,dy,maxT),tm=IX.ray(mx,my,-dx,-dy,maxT);
+   const fw=trace(mx,my,dx,dy,tp),bw=trace(mx,my,-dx,-dy,tm);
+   const a={x:mx-dx*bw.tEnd,y:my-dy*bw.tEnd},b={x:mx+dx*fw.tEnd,y:my+dy*fw.tEnd},len=fw.tEnd+bw.tEnd;if(len<minLen)continue;
+   const q=v=>Math.round(v/mPx(.1)),key=[q(a.x),q(a.y),q(b.x),q(b.y)],k1=key.join(','),k2=[key[2],key[3],key[0],key[1]].join(',');if(seen.has(k1)||seen.has(k2))continue;seen.add(k1);
+   // zones in order along the line, start to end
+   const rb=bw.runs.slice().reverse(),rf=fw.runs.slice();if(rb.length&&rf.length&&rb[rb.length-1].z===rf[0].z){rf[0]={z:rf[0].z,deep:rf[0].deep||rb.pop().deep}}
+   const seq=rb.concat(rf),covZ=new Set(),covE=new Set();seq.forEach(r=>{if(r.deep)covZ.add(r.z)});
+   for(let s=1;s<seq.length;s++){const p=seq[s-1],r=seq[s];if(!p.deep||!r.deep)continue;const key2=Math.min(p.z,r.z)+','+Math.max(p.z,r.z);if(edgeKey.has(key2))covE.add(key2)}
+   cand.push({a,b,len,covZ,covE})}
+  if(performance.now()-last>40){ssSetMsg('axMsg',`Finding candidate lines… ${Math.round(100*i/nV)}%`);await ssYield();last=performance.now();if(tok!==ssAxTok)return null}}
+ if(!cand.length){ssAxial=null;ssSetMsg('axMsg','No lines found — are there zones with walls or edges around them?');ssRenderPanel();draw();return null}
+ // greedy cover of zones + connections
+ const items=new Set();for(let i=0;i<k;i++)items.add('z'+i);G.edges.forEach(e=>items.add('e'+e.i+','+e.j));
+ const itemsOf=c=>[...[...c.covZ].map(z=>'z'+z),...[...c.covE].map(e=>'e'+e)];cand.forEach(c=>c.items=itemsOf(c));
+ const coverable=new Set();cand.forEach(c=>c.items.forEach(x=>coverable.add(x)));
+ const unc=new Set([...items].filter(x=>coverable.has(x))),chosen=[],tolX=mPx(.05);
+ while(unc.size){let best=null,bs=-1;
+  for(const c of cand){if(c.used)continue;let g=0;for(const x of c.items)if(unc.has(x))g++;if(!g)continue;
+   const xs=chosen.some(o=>ssLineX(o,c,tolX))?1:0,score=g*1e6+xs*1e5+c.len/mPx(1);if(score>bs){bs=score;best=c}}
+  if(!best)break;best.used=true;chosen.push(best);best.items.forEach(x=>unc.delete(x))}
+ // prune lines whose items are all covered by others (shortest first)
+ const cnt=new Map();chosen.forEach(c=>c.items.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1)));
+ chosen.slice().sort((p,q)=>p.len-q.len).forEach(c=>{if(c.items.every(x=>cnt.get(x)>1)){c.items.forEach(x=>cnt.set(x,cnt.get(x)-1));c.used=false}});
+ let lines=chosen.filter(c=>c.used);
+ // join separate groups with the longest bridging line
+ const comps=()=>{const n=lines.length,id=new Array(n).fill(-1);let c=0;for(let s=0;s<n;s++){if(id[s]>=0)continue;const st=[s];id[s]=c;while(st.length){const v=st.pop();for(let w=0;w<n;w++)if(id[w]<0&&ssLineX(lines[v],lines[w],tolX)){id[w]=c;st.push(w)}}c++}return{id,c}};
+ let C=comps(),bridges=0;
+ while(C.c>1&&bridges<40){let best=null,bs=0;for(const c of cand){if(c.used)continue;const g=new Set();lines.forEach((l,i)=>{if(ssLineX(l,c,tolX))g.add(C.id[i])});const sc=g.size*1e6+c.len/mPx(1);if(g.size>1&&sc>bs){bs=sc;best=c}}
+  if(!best)break;best.used=true;lines.push(best);bridges++;C=comps()}
+ const nL=lines.length,adj=lines.map(()=>[]),X=[];for(let i=0;i<nL;i++)for(let j=i+1;j<nL;j++){const r=ssLineX(lines[i],lines[j],tolX);if(r){adj[i].push(j);adj[j].push(i);X.push({i,j,ti:r.t,tj:r.u})}}
+ const M=ssGraphMetrics(adj,-1,3);
+ // ---- segment map ----
+ const cuts=lines.map(()=>[]);X.forEach(x=>{cuts[x.i].push({t:x.ti,key:'x'+x.i+','+x.j});cuts[x.j].push({t:x.tj,key:'x'+x.i+','+x.j})});
+ const segs=[],nodes=new Map(),minSeg=mPx(.05);
+ lines.forEach((l,li)=>{const L=Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y),cs=cuts[li].slice().sort((p,q)=>p.t-q.t),pts_=[{t:0,key:'e'+li+',0'}];
+  cs.forEach(c=>{const lp=pts_[pts_.length-1];if((c.t-lp.t)*L<minSeg&&lp.key[0]==='x'){lp.alias=(lp.alias||[]).concat(c.key);return}if((c.t-lp.t)*L<minSeg){pts_[pts_.length-1]=c;return}pts_.push(c)});
+  const lp=pts_[pts_.length-1];if((1-lp.t)*L>=minSeg)pts_.push({t:1,key:'e'+li+',1'});
+  for(let q=1;q<pts_.length;q++){const p0=pts_[q-1],p1=pts_[q],P=t=>({x:l.a.x+(l.b.x-l.a.x)*t,y:l.a.y+(l.b.y-l.a.y)*t}),A=P(p0.t),Bp=P(p1.t),si=segs.length;
+   segs.push({a:A,b:Bp,line:li,len:(p1.t-p0.t)*L});
+   [[p0,0],[p1,1]].forEach(([pt,end])=>[pt.key,...(pt.alias||[])].forEach(kk=>{if(!nodes.has(kk))nodes.set(kk,[]);nodes.get(kk).push({s:si,end})}))}});
+ const nS=segs.length,sAdj=segs.map(()=>[]),sW=segs.map(()=>[]),dirOf=(s,end,inward)=>{const g=segs[s],dx=g.b.x-g.a.x,dy=g.b.y-g.a.y,L=Math.hypot(dx,dy)||1;
+  // direction of travel along s: arriving at its end `end` (inward) or leaving from it (outward)
+  const sg=(end===1)===inward?1:-1;return[sg*dx/L,sg*dy/L]};
+ nodes.forEach(list=>{for(let p=0;p<list.length;p++)for(let q=p+1;q<list.length;q++){const A=list[p],Bn=list[q];if(A.s===Bn.s)continue;
+   const di=dirOf(A.s,A.end,true),do_=dirOf(Bn.s,Bn.end,false),w=Math.acos(Math.max(-1,Math.min(1,di[0]*do_[0]+di[1]*do_[1])))/(Math.PI/2);
+   if(sAdj[A.s].includes(Bn.s))continue;sAdj[A.s].push(Bn.s);sW[A.s].push(w);sAdj[Bn.s].push(A.s);sW[Bn.s].push(w)}});
+ // angular Dijkstra from every segment + weighted Brandes choice
+ const TD=new Float64Array(nS),NC=new Int32Array(nS),CH=new Float64Array(nS);last=performance.now();
+ for(let s=0;s<nS;s++){const d=new Float64Array(nS).fill(Infinity),sig=new Float64Array(nS),P=segs.map(()=>[]),order=[],done_=new Uint8Array(nS),hp=[];
+  const push=(x,v)=>{hp.push([x,v]);let i=hp.length-1;while(i>0){const q=(i-1)>>1;if(hp[q][0]<=hp[i][0])break;[hp[q],hp[i]]=[hp[i],hp[q]];i=q}};
+  const pop=()=>{const t=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===i)break;[hp[m],hp[i]]=[hp[i],hp[m]];i=m}}return t};
+  d[s]=0;sig[s]=1;push(0,s);
+  while(hp.length){const [x,v]=pop();if(done_[v])continue;done_[v]=1;order.push(v);
+   for(let e=0;e<sAdj[v].length;e++){const w=sAdj[v][e],nd=x+sW[v][e];if(nd<d[w]-1e-9){d[w]=nd;sig[w]=sig[v];P[w]=[v];push(nd,w)}else if(Math.abs(nd-d[w])<=1e-9){sig[w]+=sig[v];P[w].push(v)}}}
+  let td=0;for(const v of order)if(v!==s)td+=d[v];TD[s]=td;NC[s]=order.length;
+  const dl=new Float64Array(nS);for(let q=order.length-1;q>=0;q--){const w=order[q];for(const v of P[w])dl[v]+=sig[v]/sig[w]*(1+dl[w]);if(w!==s)CH[w]+=dl[w]}
+  if(performance.now()-last>40){ssSetMsg('axMsg',`Angular analysis… ${Math.round(100*s/nS)}%`);await ssYield();last=performance.now();if(tok!==ssAxTok)return null}}
+ const seg=segs.map((g,i)=>{const ch=CH[i]/2;return{...g,conn:sAdj[i].length,amd:NC[i]>1?TD[i]/(NC[i]-1):null,nain:NC[i]>1?Math.pow(NC[i],1.2)/(TD[i]+2):null,choice:ch,nach:Math.log(ch+1)/Math.log(TD[i]+3)}});
+ const covered=[...items].filter(x=>!unc.has(x)).length;
+ ssAxial={lines:lines.map((l,i)=>({a:l.a,b:l.b,len:l.len,zones:[...l.covZ].map(z=>ssZoneLabel(G.zs[z])),...M[i]})),seg,cand:cand.length,corners:nV,items:items.size,covered,bridges,groups:C.c,
+  intellig:ssR2(M.map(r=>r.conn),M.map(r=>r.integ)),secs:(performance.now()-t0)/1000,sig:ssSig(),floor:curFloor};
+ ssStale.ax=false;ssRenderPanel();draw();return ssAxial}
+function ssAxVals(met){if(met.startsWith('seg_')){const f=met.slice(4);return ssAxial.seg.map(s=>s[f])}const f=met.slice(3);return ssAxial.lines.map(l=>f==='r3'?l.r3:f==='conn'?l.conn:f==='choice'?l.choice:l.integ)}
+function drawAxial(g,k){const A=ssAxial,met=$('axMetric').value,vals=ssAxVals(met),[lo,hi]=ssRange(vals),inv=met==='seg_amd',items=met.startsWith('seg_')?A.seg:A.lines;
+ const order=items.map((_,i)=>i).sort((p,q)=>(vals[p]??-1)-(vals[q]??-1));g.save();g.lineCap='round';
+ order.forEach(i=>{const it=items[i],v=vals[i],t=v==null?0:(v-lo)/((hi-lo)||1);g.strokeStyle='rgba(20,20,20,.55)';g.lineWidth=5.5/k;g.beginPath();g.moveTo(it.a.x,it.a.y);g.lineTo(it.b.x,it.b.y);g.stroke();
+  g.strokeStyle=v==null?'#6b6b6b':ssColor(inv?1-t:t);g.lineWidth=3.2/k;g.stroke()});g.restore()}
+function ssAxCsv(){if(!ssAxial)return null;const A=ssAxial,L=['Kind,Id,Line,X1 m,Y1 m,X2 m,Y2 m,Length m,Connectivity,Integration Rn,Integration R3,Choice,Mean depth,Angular mean depth,NAIN,NACH,Angular choice'];
+ const m=v=>pxM(v).toFixed(2);
+ A.lines.forEach((l,i)=>L.push(['axial',i+1,i+1,m(l.a.x),m(l.a.y),m(l.b.x),m(l.b.y),m(Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)),l.conn,ssFmt(l.integ,3),ssFmt(l.r3,3),ssFmt(l.choice,2),ssFmt(l.md,3),'','','',''].join(',')));
+ A.seg.forEach((s,i)=>L.push(['segment',i+1,s.line+1,m(s.a.x),m(s.a.y),m(s.b.x),m(s.b.y),m(s.len),s.conn,'','','','',ssFmt(s.amd,3),ssFmt(s.nain,3),ssFmt(s.nach,3),ssFmt(s.choice,2)].join(',')));
+ return L.join('\n')}
+// ---- (D) agents ----
+function ssRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+async function ssRunAgents(){const V=ssVga;if(!V||V.floor!==curFloor){ssSetMsg('agMsg','Run the visibility analysis first.');return null}
+ const N=+$('agN').value||300,from=$('agFrom').value,LIFE=1000,FOV=85*Math.PI/180,STEPS=3,rnd=ssRng(12345),t0=performance.now();
+ const cnt=new Float64Array(V.n),cx=i=>V.x0+(V.cells[2*i]+.5)*V.c,cy=i=>V.y0+(V.cells[2*i+1]+.5)*V.c;
+ const cellAt=(x,y)=>{const gx=Math.floor((x-V.x0)/V.c),gy=Math.floor((y-V.y0)/V.c);if(gx<0||gy<0||gx>=V.cols||gy>=V.rows)return-1;const f=V.fgrid[gy*V.cols+gx];return f<0?-1:f>>1};
+ let last=performance.now();
+ for(let a=0;a<N;a++){let cur=from==='entry'?V.src:Math.floor(rnd()*V.n),x=cx(cur),y=cy(cur),hd=rnd()*Math.PI*2,tx=x,ty=y,left=0;
+  for(let st=0;st<LIFE;st++){
+   if(left<=0){const o0=V.off[cur],o1=V.off[cur+1],pick=[];for(let e=o0;e<o1;e++){const w=V.adj[e],ang=Math.atan2(cy(w)-y,cx(w)-x);let dA=Math.abs(ang-hd)%(2*Math.PI);if(dA>Math.PI)dA=2*Math.PI-dA;if(dA<=FOV)pick.push(w)}
+    let w=-1;if(pick.length)w=pick[Math.floor(rnd()*pick.length)];else if(o1>o0)w=V.adj[o0+Math.floor(rnd()*(o1-o0))];if(w<0)break;
+    tx=cx(w);ty=cy(w);hd=Math.atan2(ty-y,tx-x);left=STEPS}
+   const dx=tx-x,dy=ty-y,D=Math.hypot(dx,dy);if(D<V.c*.5){left=0;continue}
+   const nx=x+dx/D*V.c,ny=y+dy/D*V.c,c=cellAt(nx,ny);if(c<0){left=0;hd+=Math.PI;continue}
+   x=nx;y=ny;cur=c;cnt[c]++;left--}
+  if(performance.now()-last>40){ssSetMsg('agMsg',`Walking… ${Math.round(100*a/N)}%`);await ssYield();last=performance.now()}}
+ V.agent=cnt;const lg=Array.from(cnt,x=>Math.log1p(x)),r2=ssR2(Array.from(V.integ),lg);
+ ssSetMsg('agMsg',`${N} agents × ${LIFE} steps from ${from==='entry'?'the entrance':'random spots'} · ${((performance.now()-t0)/1000).toFixed(1)} s.<br>Footfall vs visual integration: r² = ${r2==null?'–':r2.toFixed(2)} (${ssR2Words(r2)}). Showing <b>Agent footfall</b>.`);
+ $('vgaMetric').value='agent';$('vgaShow').checked=true;ssRenderLegend();draw();return cnt}
+$('bAxRun').onclick=()=>{ssRunAxial().catch(e=>{ssSetMsg('axMsg','Axial analysis failed: '+esc(e.message))})};
+$('bAgRun').onclick=()=>{ssRunAgents().catch(e=>{ssSetMsg('agMsg','Agent analysis failed: '+esc(e.message))})};
+['axMetric','axShow'].forEach(id=>$(id).onchange=()=>{ssRenderLegend();draw()});
+$('ssCarrier').onchange=()=>{if(ssGraph)ssRunGraph()};$('ssRadius').onchange=()=>{if(ssGraph)ssRunGraph()};
+$('bAxCsv').onclick=()=>{const c=ssAxCsv();if(!c){toast('Generate the axial map first');return}dl('axial_segment_map.csv',URL.createObjectURL(new Blob([c],{type:'text/csv'})))};
 
 // ========================================================================
 // V15.1: Plan assistant (Advanced) -- trace the plan image with plain image processing (no AI),
