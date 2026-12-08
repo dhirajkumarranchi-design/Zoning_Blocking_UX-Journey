@@ -1,5 +1,5 @@
 -- ============================================================================================
--- Design Studio — OPTIONAL add-on: email notifications
+-- Zoning Studio — OPTIONAL add-on: email notifications
 -- Emails people when they are @mentioned, get a reply, have a comment resolved, or are invited
 -- (the same events that already show in the 🔔 bell). Run it AFTER cloud_schema.sql.
 --
@@ -41,7 +41,7 @@ create extension if not exists pg_net;
 create table if not exists email_settings (
   id           int primary key default 1 check (id = 1),
   sender_email text not null,
-  sender_name  text not null default 'Design Studio',
+  sender_name  text not null default 'Zoning Studio',
   app_url      text not null,
   enabled      boolean not null default true,
   per_hour     int not null default 20          -- at most this many emails per person per hour
@@ -85,7 +85,7 @@ begin
   on conflict (id) do update set sender_email = excluded.sender_email, app_url = excluded.app_url;
   if k is not null and k not like 'PASTE-%' then
     select id into sid from vault.secrets where name = 'brevo_api_key';
-    if sid is null then perform vault.create_secret(k, 'brevo_api_key', 'Design Studio email notifications');
+    if sid is null then perform vault.create_secret(k, 'brevo_api_key', 'Zoning Studio email notifications');
     else perform vault.update_secret(sid, k); end if;
   end if;
 end $store$;
@@ -119,12 +119,12 @@ begin
           || '&board=' || coalesce(new.board_id::text, '');
   subj := case new.kind when 'mention' then 'You were mentioned' when 'reply' then 'New reply to your comment'
                         when 'resolved' then 'Your comment was resolved' when 'invite' then 'You''ve been invited'
-                        else 'Update' end || ' — Design Studio';
+                        else 'Update' end || ' — Zoning Studio';
   html := '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222;line-height:1.5">'
        || '<p>' || email_html_escape(new.message) || '</p>'
-       || '<p><a href="' || link || '" style="display:inline-block;background:#c8995a;color:#fff;padding:9px 16px;border-radius:6px;text-decoration:none">Open in Design Studio</a></p>'
+       || '<p><a href="' || link || '" style="display:inline-block;background:#c8995a;color:#fff;padding:9px 16px;border-radius:6px;text-decoration:none">Open in Zoning Studio</a></p>'
        || case when new.kind = 'invite' then '<p style="color:#555">Sign in with this email address — no password, you''ll get a sign-in code.</p>' else '' end
-       || '<p style="color:#888;font-size:12px">You get these because you''re on a Design Studio project. To stop them: open Design Studio → 🔔 → untick “Email me”.</p></div>';
+       || '<p style="color:#888;font-size:12px">You get these because you''re on a Zoning Studio project. To stop them: open Zoning Studio → 🔔 → untick “Email me”.</p></div>';
   select net.http_post(
            url     := 'https://api.brevo.com/v3/smtp/email',
            body    := jsonb_build_object(

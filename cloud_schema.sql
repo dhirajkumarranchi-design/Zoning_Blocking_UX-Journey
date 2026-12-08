@@ -1,5 +1,5 @@
 -- ============================================================================================
--- Design Studio — Cloud schema v3: Workspaces → Projects → Boards, comments & threads,
+-- Zoning Studio — Cloud schema v3: Workspaces → Projects → Boards, comments & threads,
 -- version history, activity log, in-app notifications
 -- Run this ONCE in your Supabase project: Dashboard → SQL Editor → New query → paste all → Run.
 -- Safe to re-run (it drops and recreates only its own policies/functions/triggers).
@@ -12,7 +12,7 @@
 --        Redirect URLs  = add the same address
 --   4. Authentication → Email Templates → "Magic Link": add this line to the message so people
 --      can also sign in with a 6-digit code (needed inside Miro and on iPad):
---        <p>Or enter this code in Design Studio: <b>{{ .Token }}</b></p>
+--        <p>Or enter this code in Zoning Studio: <b>{{ .Token }}</b></p>
 --   5. Project Settings → API → copy the "Project URL" and the "anon public" key and send them
 --      over (NOT the "service_role" key — never share that one). They get built into the app,
 --      so teammates only ever type their email.

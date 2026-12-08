@@ -1,4 +1,4 @@
-# SpaceStory / Design Studio — working rules
+# Zoning Studio — working rules
 
 The whole app is one file: `index.html` (HTML + CSS + JS, no build step). It is published with GitHub Pages from `main`.
 

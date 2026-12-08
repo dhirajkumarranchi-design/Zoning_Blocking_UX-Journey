@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Design Studio — Beta v16.3</title>
+<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.4</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -397,11 +397,11 @@ input[type=date],input[type=time]{color-scheme:dark}
 </style></head><body>
 <div id="topTabs">
  <button id="tabDoc" class="topTabBtn" data-tab="doc"><b>📖</b> 1. Documentation</button>
- <button id="tabTool" class="topTabBtn on" data-tab="tool"><b>🛠</b> 2. Design Studio</button>
+ <button id="tabTool" class="topTabBtn on" data-tab="tool"><b>🛠</b> 2. Zoning Studio</button>
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Design <span>Studio</span><i class="betaTag">BETA v16.3</i></div>
+ <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.4</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -1195,7 +1195,7 @@ input[type=date],input[type=time]{color-scheme:dark}
    <div class="cwLvl"><h4>🏢 Workspace <span id="cwWsRole"></span></h4>
     <div class="row" style="align-items:flex-end">
      <div style="flex:1"><label>Your workspaces</label><select id="cwWorkspace"></select></div>
-     <div style="flex:1"><label>New workspace</label><input id="cwNewWsName" placeholder="e.g. Dhiraj Design Studio"></div>
+     <div style="flex:1"><label>New workspace</label><input id="cwNewWsName" placeholder="e.g. Dhiraj Zoning Studio"></div>
      <button id="cwCreateWs">+ Create</button>
     </div>
     <details id="cwWsShare"><summary>👥 Share workspace <span class="sub" id="cwWsCount"></span> — your team; sees every project here except private ones</summary>
@@ -1394,13 +1394,13 @@ input[type=date],input[type=time]{color-scheme:dark}
 <div class="docWrap">
 
  <section class="docHero">
-  <h1>Design <span>Studio</span> <i class="betaTag">BETA</i></h1>
+  <h1>Zoning <span>Studio</span> <i class="betaTag">BETA</i></h1>
   <p class="docLead">A fast, scale-accurate 2D floor-plan &amp; space-programming tool that also lets you walk your plan in 3D — zones, walls, doors, windows, stairs, furniture and dimensions, all in one browser tab, no install, no CAD license.</p>
  </section>
 
  <section class="docCard">
   <h2>What is this?</h2>
-  <p>Design Studio is a single-page planning tool for laying out space: draw zones (rooms/areas) by rectangle, polygon, circle, n-gon or freehand; auto-generate walls from that zoning with one command; drop in doors, windows, stairs and furniture to scale; measure and dimension everything; then flip to a real 3D view to walk through what you built. It keeps a space program (the list of rooms a project needs) in sync against what's actually drawn, so you always know what's over- or under-built.</p>
+  <p>Zoning Studio is a single-page planning tool for laying out space: draw zones (rooms/areas) by rectangle, polygon, circle, n-gon or freehand; auto-generate walls from that zoning with one command; drop in doors, windows, stairs and furniture to scale; measure and dimension everything; then flip to a real 3D view to walk through what you built. It keeps a space program (the list of rooms a project needs) in sync against what's actually drawn, so you always know what's over- or under-built.</p>
  </section>
 
  <section class="docCard">
@@ -1441,6 +1441,7 @@ input[type=date],input[type=time]{color-scheme:dark}
  <section class="docCard" id="docNew">
   <h2>What's new</h2>
   <ul>
+   <li><b>v16.4</b> — The app is now called <b>Zoning Studio</b> (was Design Studio). The name is updated everywhere: header, documentation, guided tours, exported sheets, invites and cloud emails.</li>
    <li><b>v16.3</b> — <b>Guided tours</b> (☰ menu → <i>Guided tours</i>): four step-by-step tours that point at the real controls — the interface, your first floor plan, the space program, and lobby flow &amp; security. This documentation was brought up to date.</li>
    <li><b>v16.2</b> — <b>Lobby flow</b> tab: arrival peak, gate and screening lanes, queue waits and queue area (Fruin LOS), tailgating, and an agent simulation on the plan.</li>
    <li><b>v16.1</b> — <b>Space syntax</b> completed: outside (carrier) node, convexity check, selectable radius, entropy, difference factor; VGA clustering, control, controllability, entropy and through-vision; agent analysis; axial map and angular segment analysis (NAIN, NACH).</li>
@@ -5509,7 +5510,7 @@ $('bSheet').onclick=()=>{
  g.fillText(`Floor: ${fname}`,margin,tby+58);
  g.fillText(`Sheet: ${$('iPaper').value} · Scale 1:${N}`,margin,tby+78);
  g.fillText(`Date: ${new Date().toLocaleDateString()}`,margin+360,tby+58);
- g.fillText(`Design Studio`,margin+360,tby+78);
+ g.fillText(`Zoning Studio`,margin+360,tby+78);
  if(overflow)toast('Plan exceeds printable area at this scale/paper — pick a bigger sheet or scale number.');
  dl(`zoning_sheet_${fname.replace(/[^a-z0-9]+/ig,'_')}_${$('iPaper').value.replace(/\s+/g,'')}_1-${N}.png`,c.toDataURL())};
 /* ---------- true vector SVG export ---------- */
@@ -6023,7 +6024,7 @@ $('bSendFeedback').onclick=async()=>{const txt=$('consoleFeedback').value.trim()
  const isCustom=provider.indexOf('custom:')===0;
  if(!key&&!isCustom){clPush('feedback-ai','AI: (no API key set — add one in Settings → AI provider API key, then try again)');return}
  const btn=$('bSendFeedback');btn.disabled=true;btn.textContent='…';
- try{const prompt='You are a helpful assistant embedded in an architectural zoning/floor-plan web app called Design Studio. '+
+ try{const prompt='You are a helpful assistant embedded in an architectural zoning/floor-plan web app called Zoning Studio. '+
    'A user of the app just typed this feedback or question into its in-app console:\n\n"'+txt+'"\n\n'+
    'Reply helpfully and concisely (a few sentences). If it is a bug report or feature request, acknowledge it clearly so the user knows it was understood.';
   const reply=await callTextAI(provider,model,key,prompt);
@@ -6298,9 +6299,9 @@ function cloudInvite(scope){scope=scope||'proj';const P=scope==='ws'?'cwWs':'cwP
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$(P+'InviteMsg').textContent='Enter a valid email.';return Promise.resolve()}
  return sb.from(t).insert({[col]:id,email,role,invited_by:cloudState.email}).then(({error})=>{
   const where=scope==='ws'?`workspace “${cloudState.wsName}”`:`project “${cloudState.projName}”`,
-   body=`Hi,\n\nI've added you to the ${where} in Design Studio as ${role}.\n\nOpen ${cloudAppUrl()} , click ☁ Cloud and sign in with this email address (${email}) — you'll get a 6-digit code by email. No password or account set-up needed.\n\n${cloudState.email}`;
+   body=`Hi,\n\nI've added you to the ${where} in Zoning Studio as ${role}.\n\nOpen ${cloudAppUrl()} , click ☁ Cloud and sign in with this email address (${email}) — you'll get a 6-digit code by email. No password or account set-up needed.\n\n${cloudState.email}`;
   if(error)$(P+'InviteMsg').textContent='Could not invite — '+(/duplicate|unique/i.test(error.message)?'already a member':error.message);
-  else $(P+'InviteMsg').innerHTML=`Invited <b>${escHtml(email)}</b> as ${role}. They get a notification here when they sign in. <a href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('You’re invited to '+where+' in Design Studio')}&body=${encodeURIComponent(body)}">✉ Email them the link</a>`;
+  else $(P+'InviteMsg').innerHTML=`Invited <b>${escHtml(email)}</b> as ${role}. They get a notification here when they sign in. <a href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('You’re invited to '+where+' in Zoning Studio')}&body=${encodeURIComponent(body)}">✉ Email them the link</a>`;
   if(!error){$(P+'InviteEmail').value='';return cloudRefreshMembers(scope)}})}
 function cloudSetMemberRole(scope,email,role){const [t,col,id]=cloudMemberTable(scope);
  return sb.from(t).update({role}).eq(col,id).eq('email',email).then(({error})=>{if(error)toast('Could not change role — '+error.message);return cloudRefreshMembers(scope)})}
@@ -7581,7 +7582,7 @@ const tSample=()=>{$('paste').value='Function\tArea\tQty\tGroup\nReception\t40\t
  if(typeof setUnit==='function')setUnit('m²');$('bPaste').click();setTimeout(()=>{try{const u=$('mUnit');if(u){u.value='m²';u.dispatchEvent(new Event('change'))}}catch(e){}},50)};
 const TOURS=[
 {id:'ui',title:'1 · The interface',sub:'Top bar, menu, tools, panels, canvas',steps:[
- {title:'Welcome to SpaceStory',body:'This tour shows where everything is. It takes about 2 minutes. Use <b>Next</b> and <b>Back</b>, or press <b>Esc</b> to leave at any time.'},
+ {title:'Welcome to Zoning Studio',body:'This tour shows where everything is. It takes about 2 minutes. Use <b>Next</b> and <b>Back</b>, or press <b>Esc</b> to leave at any time.'},
  {sel:'header',title:'Top bar',body:'The main actions for the whole project live here: the floor plan, the space program, cloud, units, the scale, undo/redo and the menu.'},
  {sel:'#bPlan',title:'Floor plan',body:'Bring in a reference drawing to trace over — an image, a PDF, or a DXF/DWG (read at true scale).'},
  {sel:'#bProg',title:'Space program',body:'Opens the <b>Program</b> tab: import your room list from Excel or CSV and compare target vs drawn area.'},
