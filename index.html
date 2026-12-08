@@ -36,7 +36,7 @@ kbd{background:var(--panel2);border:1px solid var(--border2);border-bottom-width
 .ftab{padding:5px 12px;border:1px solid var(--border2);border-radius:6px 6px 0 0;background:var(--panel2);font-size:12px;white-space:nowrap;cursor:pointer;color:var(--mut)}
 .ftab.on{background:var(--acc2);border-color:var(--acc);color:var(--acc2txt);font-weight:600}
 .ftab.add,.ftab.del{border-radius:6px;color:var(--mut)}.ftab.del{margin-left:auto;color:#ff6b6b;border-color:rgba(211,47,47,.4)}
-body.navOff{--navw:28px}body.sideOff{--sidew:28px}
+body.navOff{--navw:28px!important}body.sideOff{--sidew:28px!important}
 body.navOff nav>*:not(.floatHandle){display:none}
 body.sideOff aside>*:not(.floatHandle){display:none}
 body.navOff #dragNav,body.sideOff #dragSide{justify-content:center;padding:5px 2px}
@@ -49,7 +49,13 @@ body.resizing{transition:none!important}body.resizing *{user-select:none!importa
 body.navOff #splitNav{display:none}
 body.sideOff #splitSide{display:none}
 #bCollapseNav,#bCollapseSide{font-size:11px;padding:2px 6px}
-body.navFloat{--navw:0px}body.sideFloat{--sidew:0px}
+body.navFloat{--navw:0px!important}body.sideFloat{--sidew:0px!important}
+/* V16.1: a floating pane hides its splitter (it has no docked column to resize), and the
+   collapse button MINIMISES it in place to its title bar instead of docking it. */
+body.navFloat #splitNav,body.sideFloat #splitSide{display:none}
+nav.floating.min>*:not(.floatHandle),aside.floating.min>*:not(.floatHandle){display:none}
+nav.floating.min{grid-template-rows:auto;height:auto!important}
+aside.floating.min{height:auto!important;min-height:0!important;resize:none;overflow:hidden}
 .floatHandle{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px 5px 9px;font-size:11px;letter-spacing:.03em;color:var(--mut);background:var(--panel2);border-bottom:1px solid var(--border2);user-select:none;min-width:0;overflow:hidden}
 .floating .floatHandle{cursor:move}
 .floatHandle button{padding:2px 7px;font-size:12px;line-height:1.4}
@@ -57,7 +63,7 @@ nav .floatHandle{grid-column:1/-1;justify-content:center;padding:5px;min-width:0
 nav .floatHandle span{display:none}
 nav.floating,aside.floating{position:fixed;z-index:45;border:1px solid var(--border2);border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.55);overflow-y:auto;max-height:76vh}
 nav.floating{top:96px;left:20px;width:80px;grid-template-rows:auto repeat(26,30px)}
-aside.floating{top:96px;right:20px;width:360px}
+aside.floating{top:96px;right:20px;width:360px;resize:both;min-width:260px;min-height:120px;max-width:92vw;max-height:calc(100vh - 110px)}
 #bFloatNav.off,#bFloatSide.off{background:var(--acc2);border-color:var(--acc);color:var(--acc2txt)}
 nav,aside{overflow:hidden}
 #consolePanel{position:fixed;left:var(--navw);right:var(--sidew);bottom:28px;height:230px;background:var(--panel);border-top:1px solid var(--border2);z-index:44;display:flex;flex-direction:column;transition:left .18s ease,right .18s ease}
@@ -5613,23 +5619,30 @@ $('bVer').onclick=openVer;$('bVerSave').onclick=saveVersion;$('bVerImp').onclick
 $('fVer').onchange=e=>{[...e.target.files].forEach(f=>f.text().then(t=>{try{JSON.parse(t)}catch(_){toast('Not a valid project JSON: '+f.name,4000);return}
  versions.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),name:f.name.replace(/\.json$/i,''),ts:Date.now(),data:t});renderVersions()}));e.target.value=''};
 /* ---------- collapsible panes ---------- */
-function setNavOff(off){document.body.classList.toggle('navOff',off);
- $('bCollapseNav').textContent=off?'▶':'◀';$('bCollapseNav').title=off?'Expand the tool pane':'Collapse the tool pane';
- if(off&&document.body.classList.contains('navFloat'))setNavFloat(false);resize();setTimeout(resize,200)}
-function setSideOff(off){document.body.classList.toggle('sideOff',off);
- $('bCollapseSide').textContent=off?'◀':'▶';$('bCollapseSide').title=off?'Expand the property pane':'Collapse the property pane';
- if(off&&document.body.classList.contains('sideFloat'))setSideFloat(false);resize();setTimeout(resize,200)}
-$('bCollapseNav').onclick=()=>setNavOff(!document.body.classList.contains('navOff'));
-$('bCollapseSide').onclick=()=>setSideOff(!document.body.classList.contains('sideOff'));
+// V16.1: docked pane -> collapse to a 28px strip (as before). Floating pane -> minimise IN PLACE
+// to its title bar (class "min" on the pane), keeping float + position. Before, collapsing a
+// floating pane silently docked it and threw away its dragged position.
+function paneBtn(which){const isNav=which==='nav',b=document.body,el=document.querySelector(which),btn=$(isNav?'bCollapseNav':'bCollapseSide'),name=isNav?'tool':'property';
+ if(b.classList.contains(isNav?'navFloat':'sideFloat')){const m=el.classList.contains('min');btn.textContent=m?'▢':'–';btn.title=m?`Restore the ${name} pane`:`Minimise the ${name} pane`;return}
+ const off=b.classList.contains(isNav?'navOff':'sideOff');
+ btn.textContent=isNav?(off?'▶':'◀'):(off?'◀':'▶');btn.title=off?`Expand the ${name} pane`:`Collapse the ${name} pane`}
+function setNavOff(off){const nv=document.querySelector('nav');
+ if(document.body.classList.contains('navFloat')){nv.classList.toggle('min',off);paneBtn('nav');return}
+ document.body.classList.toggle('navOff',off);paneBtn('nav');resize();setTimeout(resize,200)}
+function setSideOff(off){const sd=document.querySelector('aside');
+ if(document.body.classList.contains('sideFloat')){sd.classList.toggle('min',off);paneBtn('aside');return}
+ document.body.classList.toggle('sideOff',off);paneBtn('aside');resize();setTimeout(resize,200)}
+$('bCollapseNav').onclick=()=>{const b=document.body;setNavOff(b.classList.contains('navFloat')?!document.querySelector('nav').classList.contains('min'):!b.classList.contains('navOff'))};
+$('bCollapseSide').onclick=()=>{const b=document.body;setSideOff(b.classList.contains('sideFloat')?!document.querySelector('aside').classList.contains('min'):!b.classList.contains('sideOff'))};
 /* ---------- floatable tool/property panels ---------- */
 function setNavFloat(on){const nv=document.querySelector('nav');document.body.classList.toggle('navFloat',on);nv.classList.toggle('floating',on);$('bFloatNav').classList.toggle('off',on);
- if(!on){nv.style.top='';nv.style.left='';nv.style.right=''}
- if(on&&document.body.classList.contains('navOff'))setNavOff(false);
- resize();setTimeout(resize,200)}
+ if(!on){nv.style.top='';nv.style.left='';nv.style.right='';nv.classList.remove('min')}
+ if(on)document.body.classList.remove('navOff');
+ paneBtn('nav');resize();setTimeout(resize,200)}
 function setSideFloat(on){const sd=document.querySelector('aside');document.body.classList.toggle('sideFloat',on);sd.classList.toggle('floating',on);$('bFloatSide').classList.toggle('off',on);
- if(!on){sd.style.top='';sd.style.left='';sd.style.right=''}
- if(on&&document.body.classList.contains('sideOff'))setSideOff(false);
- resize();setTimeout(resize,200)}
+ if(!on){sd.style.top='';sd.style.left='';sd.style.right='';sd.style.width='';sd.style.height='';sd.classList.remove('min')}
+ if(on)document.body.classList.remove('sideOff');
+ paneBtn('aside');resize();setTimeout(resize,200)}
 $('bFloatNav').onclick=()=>setNavFloat(!document.body.classList.contains('navFloat'));
 $('bFloatSide').onclick=()=>setSideFloat(!document.body.classList.contains('sideFloat'));
 // V14.4: mouse AND touch/pen (iPad finger, Apple Pencil) -- before, only mouse events were
@@ -5838,7 +5851,7 @@ $('consoleFeedback').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shift
 /* ---------- resizable panes (drag splitters) ---------- */
 function setupSplitter(el,cssVar,min,max,invert){
  let on=false,startX=0,startVal=0;
- el.addEventListener('mousedown',e=>{on=true;el.classList.add('active');document.body.classList.add('resizing');
+ el.addEventListener('mousedown',e=>{if(document.body.classList.contains(cssVar==='--navw'?'navFloat':'sideFloat')||document.body.classList.contains(cssVar==='--navw'?'navOff':'sideOff'))return;on=true;el.classList.add('active');document.body.classList.add('resizing');
   startX=e.clientX;startVal=parseInt(getComputedStyle(document.body).getPropertyValue(cssVar))||min;e.preventDefault()});
  window.addEventListener('mousemove',e=>{if(!on)return;const dx=e.clientX-startX;
   let v=invert?startVal-dx:startVal+dx;v=Math.max(min,Math.min(max,v));
@@ -5893,11 +5906,12 @@ function copyToFloor(move){if(!sels.length){toast('Select something first');retu
 $('bCopyFloor').onclick=()=>copyToFloor(false);$('bMoveFloor').onclick=()=>copyToFloor(true);
 function captureUI(){const b=document.body,cs=getComputedStyle(b),navEl=document.querySelector('nav'),sideEl=document.querySelector('aside');
  const activeTabEl=document.querySelector('.tabs div.on');
- return{unit,navw:cs.getPropertyValue('--navw').trim(),sidew:cs.getPropertyValue('--sidew').trim(),
+ return{unit,navw:b.style.getPropertyValue('--navw').trim(),sidew:b.style.getPropertyValue('--sidew').trim(),
+  navMin:navEl.classList.contains('min'),sideMin:sideEl.classList.contains('min'),
   navOff:b.classList.contains('navOff'),sideOff:b.classList.contains('sideOff'),
   navFloat:b.classList.contains('navFloat'),sideFloat:b.classList.contains('sideFloat'),
   navPos:b.classList.contains('navFloat')?{top:navEl.style.top,left:navEl.style.left}:null,
-  sidePos:b.classList.contains('sideFloat')?{top:sideEl.style.top,left:sideEl.style.left}:null,
+  sidePos:b.classList.contains('sideFloat')?{top:sideEl.style.top,left:sideEl.style.left,width:sideEl.style.width,height:sideEl.style.height}:null,
   northPos:{x:northPos.x,y:northPos.y},
   scaleBarPos:scaleBarPos?{x:scaleBarPos.x,y:scaleBarPos.y}:null,
   hud:JSON.parse(JSON.stringify(hud)),
@@ -5918,12 +5932,13 @@ function captureUI(){const b=document.body,cs=getComputedStyle(b),navEl=document
    pos:$('metricsPanel').classList.contains('floating')?{top:$('metricsPanel').style.top,left:$('metricsPanel').style.left}:null}}}
 function applyUI(ui){if(!ui)return;try{
  const b=document.body;
- if(ui.navw)b.style.setProperty('--navw',ui.navw);
- if(ui.sidew)b.style.setProperty('--sidew',ui.sidew);
- setNavOff(!!ui.navOff);setSideOff(!!ui.sideOff);
+ if(ui.navw&&parseInt(ui.navw)>=66)b.style.setProperty('--navw',ui.navw);
+ if(ui.sidew&&parseInt(ui.sidew)>=220)b.style.setProperty('--sidew',ui.sidew);
+ setNavFloat(false);setSideFloat(false);setNavOff(!!ui.navOff);setSideOff(!!ui.sideOff);
  setNavFloat(!!ui.navFloat);setSideFloat(!!ui.sideFloat);
+ if(ui.navFloat)setNavOff(!!ui.navMin);if(ui.sideFloat)setSideOff(!!ui.sideMin);
  if(ui.navFloat&&ui.navPos){const n=document.querySelector('nav');n.style.top=ui.navPos.top;n.style.left=ui.navPos.left}
- if(ui.sideFloat&&ui.sidePos){const s=document.querySelector('aside');s.style.top=ui.sidePos.top;s.style.left=ui.sidePos.left}
+ if(ui.sideFloat&&ui.sidePos){const s=document.querySelector('aside');s.style.top=ui.sidePos.top;s.style.left=ui.sidePos.left;s.style.right='auto';if(ui.sidePos.width)s.style.width=ui.sidePos.width;if(ui.sidePos.height)s.style.height=ui.sidePos.height}
  if(ui.northPos&&isFinite(ui.northPos.x)&&isFinite(ui.northPos.y)){northPos.x=ui.northPos.x;northPos.y=ui.northPos.y}
  if(ui.scaleBarPos&&isFinite(ui.scaleBarPos.x)&&isFinite(ui.scaleBarPos.y))scaleBarPos={x:ui.scaleBarPos.x,y:ui.scaleBarPos.y};
  if(ui.hud){Object.entries(ui.hud).forEach(([k,v])=>{if(hud[k])Object.assign(hud[k],v)});applyHudVisuals()}
