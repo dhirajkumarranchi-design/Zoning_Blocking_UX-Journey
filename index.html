@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.5</title>
+<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.6</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -290,6 +290,8 @@ aside{grid-area:sd;background:var(--panel);border-left:1px solid var(--line);dis
 .box input:not([type=checkbox]):not([type=color]),.box select{width:100%;padding:6px;font-size:12.5px;border:1px solid var(--border2);background:var(--inputbg);color:var(--txt);border-radius:5px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .scroll{flex:1;overflow:auto}
+/* V16.6: in the long Syntax and Lobby panes a flex:1 table was squeezed to 0 px high -- give it a real height */
+#pSyn .scroll,#pL .scroll{flex:0 0 auto;max-height:320px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
 th{background:var(--panel2);position:sticky;top:0;font-weight:600;font-size:11.5px;color:var(--mut)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr:hover td{background:var(--panel2);cursor:pointer}tr.sel td{background:var(--acc2)}
@@ -402,7 +404,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.5</i></div>
+ <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.6</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -1444,9 +1446,10 @@ input[type=date],input[type=time]{color-scheme:dark}
  <section class="docCard" id="docNew">
   <h2>What's new</h2>
   <ul>
+   <li><b>v16.6</b> — Guided tours renamed and extended: tour 1 is now <i>Get to know Zoning Studio</i> and covers saving, autosave, settings and API keys; new tour <b>5 · Space syntax</b>. The saved project file is now <code>zoning_studio_project.json</code>; browser storage keys use the Zoning Studio prefix (old values are copied across automatically). Fixed: the zone table in the Syntax tab was squeezed to zero height and did not show.</li>
    <li><b>v16.5</b> — <b>Privacy &amp; safety</b>: autosave in your browser with restore after a crash or reload, a warning before you close with unsaved work, API keys kept for the session only unless you tick <i>Remember keys</i>, and integrity checks on every outside code library. New <i>Privacy &amp; data</i> section below.</li>
    <li><b>v16.4</b> — The app is now called <b>Zoning Studio</b> (was Design Studio). The name is updated everywhere: header, documentation, guided tours, exported sheets, invites and cloud emails.</li>
-   <li><b>v16.3</b> — <b>Guided tours</b> (☰ menu → <i>Guided tours</i>): four step-by-step tours that point at the real controls — the interface, your first floor plan, the space program, and lobby flow &amp; security. This documentation was brought up to date.</li>
+   <li><b>v16.3</b> — <b>Guided tours</b> (☰ menu → <i>Guided tours</i>): step-by-step tours that point at the real controls — the interface, your first floor plan, the space program, and lobby flow &amp; security. This documentation was brought up to date.</li>
    <li><b>v16.2</b> — <b>Lobby flow</b> tab: arrival peak, gate and screening lanes, queue waits and queue area (Fruin LOS), tailgating, and an agent simulation on the plan.</li>
    <li><b>v16.1</b> — <b>Space syntax</b> completed: outside (carrier) node, convexity check, selectable radius, entropy, difference factor; VGA clustering, control, controllability, entropy and through-vision; agent analysis; axial map and angular segment analysis (NAIN, NACH).</li>
    <li><b>v16.1</b> — <b>Floating panels</b>: the collapse button on a floating Tools or Properties panel now minimises it to its title bar <i>in place</i>; the floating Properties panel can be resized from its corner; the panel splitter no longer opens an empty gap.</li>
@@ -1542,7 +1545,7 @@ input[type=date],input[type=time]{color-scheme:dark}
   <ul>
    <li><b>Your project</b> — floor plan image, PDF or CAD file, space program, zones, analysis results — is read and drawn in the open tab. Nothing is uploaded when you open a plan or import a program.</li>
    <li><b>Autosave</b> keeps a copy of the project in this browser (IndexedDB) a couple of seconds after each change; the status bar shows <i>✔ Autosaved 12:31</i>. After a crash or a reload you are offered <b>Restore it</b> / <b>Discard</b>. Autosave is per browser and per device — it is not a backup. Clearing browsing data deletes it.</li>
-   <li><b>💾 Save</b> downloads <code>zoning_project.json</code> — the copy you keep, share or archive. If you close or reload the tab with changes that are not in a file or in Cloud, the browser warns you first.</li>
+   <li><b>💾 Save</b> downloads <code>zoning_studio_project.json</code> — the copy you keep, share or archive. If you close or reload the tab with changes that are not in a file or in Cloud, the browser warns you first.</li>
    <li><b>Settings</b> (units, my furniture, display choices) stay in this browser's storage.</li>
    <li><b>API keys</b> (AI provider, Google Maps, custom APIs) are kept only until the tab closes, unless you tick <b>Remember keys on this device</b> in ⚙ Settings. Remembered keys are stored as plain text in this browser — do not remember them on a shared computer.</li>
   </ul>
@@ -1558,12 +1561,13 @@ input[type=date],input[type=time]{color-scheme:dark}
  </section>
  <section class="docCard" id="docTours">
   <h2>Guided tours</h2>
-  <p>Open <b>☰ → 🎓 Guided tours</b>. Each tour highlights the real control and explains it; use <b>Next</b>, <b>Back</b> or <b>Esc</b> to leave. Steps marked <i>Try it</i> wait until you do the action (or press Next to skip).</p>
+  <p>Open <b>☰ → 🎓 Guided tours</b> — five tours. Each tour highlights the real control and explains it; use <b>Next</b>, <b>Back</b> or <b>Esc</b> to leave. Steps marked <i>Try it</i> wait until you do the action (or press Next to skip).</p>
   <div class="docGrid">
-   <div class="docTile"><b>1 · The interface</b><span>Top bar, menu, floor bar, tools, properties tabs, canvas and status bar.</span></div>
+   <div class="docTile"><b>1 · Get to know Zoning Studio</b><span>Top bar, menu, floor bar, tools, properties tabs, canvas, saving and autosave, settings and API keys, status bar.</span></div>
    <div class="docTile"><b>2 · Your first floor plan</b><span>Upload a plan, set the scale, north and units, draw and name your first zone, set circulation.</span></div>
-   <div class="docTile"><b>3 · Space program to layout</b><span>Import, map Excel columns, choose a shape, generate the first pass, then lock area/position, group and transform.</span></div>
+   <div class="docTile"><b>3 · From space program to layout</b><span>Import, map Excel columns, choose a shape, generate the first pass, then lock area/position, group and transform.</span></div>
    <div class="docTile"><b>4 · Lobby flow &amp; security</b><span>Place turnstiles and screening, size the gate line and queue, tailgating, run the simulation.</span></div>
+   <div class="docTile"><b>5 · Space syntax</b><span>Entrance and outside node, room graph and readings, justified graph, visibility (VGA), agents, isovist, axial and segment map.</span></div>
   </div>
  </section>
 
@@ -1633,6 +1637,8 @@ input[type=date],input[type=time]{color-scheme:dark}
      exactly as before this feature existed. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script>
+/* V16.6: storage keys renamed to the Zoning Studio prefix (zs…); copy any old values across once */
+(function(){try{[['dsMyFurniture','zsMyFurniture'],['dsRecovery','zsRecovery'],['ss_tour_seen','zsTourSeen']].forEach(([o,n])=>{const v=localStorage.getItem(o);if(v!==null){if(localStorage.getItem(n)===null)localStorage.setItem(n,v);localStorage.removeItem(o)}})}catch(e){}})();
 /* ---------- in-app console (captures console.log/warn/error + app toasts) ---------- */
 const CL_MAX=300,clEntries=[];
 const CL_LEVEL_LABEL={log:'LOG','feedback-user':'YOU','feedback-ai':'AI',warn:'WARNING',error:'ERROR'};
@@ -1849,8 +1855,8 @@ let furnActiveTab='Residential',furnCustomItems={Residential:[],Office:[]};
 // chair + pedestal), kept in this browser AND inside each project/board you save, so a teammate
 // opening the board gets them too. An item is {name,kind,wM,hM,color} or a set {name,parts:[...],wM,hM}.
 const FURN_MINE='⭐ Mine';
-let myFurn=(()=>{try{const v=JSON.parse(localStorage.getItem('dsMyFurniture')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}})();
-function myFurnSave(){try{localStorage.setItem('dsMyFurniture',JSON.stringify(myFurn))}catch(e){}}
+let myFurn=(()=>{try{const v=JSON.parse(localStorage.getItem('zsMyFurniture')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}})();
+function myFurnSave(){try{localStorage.setItem('zsMyFurniture',JSON.stringify(myFurn))}catch(e){}}
 function myFurnKey(it){return String(it.name||'').trim().toLowerCase()}
 // add or replace by name; returns 'added' | 'updated'
 function myFurnPut(it){const k=myFurnKey(it),i=myFurn.findIndex(x=>myFurnKey(x)===k);if(i>=0){myFurn[i]=it;myFurnSave();return'updated'}myFurn.push(it);myFurnSave();return'added'}
@@ -4864,11 +4870,11 @@ async function openPlan(f){if(/\.(dxf|dwg)$/i.test(f.name))return cadOpenFile(f)
  if(floors[curFloor]&&/^Level \d+$/.test(floors[curFloor].name)){const base=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();if(base)floors[curFloor].name=base.slice(0,40)}
  setPlan(url,true);sync();openScaleSetupModal()}catch(err){alert(err.message)}}
 // after a crash while opening a DWG: offer the plan as it was just before
-function cadOfferRecovery(){let r=null;try{r=JSON.parse(localStorage.getItem('dsRecovery')||'null')}catch(e){}if(!r||!r.snap)return false;
- if(Date.now()-(r.at||0)>3*86400000){try{localStorage.removeItem('dsRecovery')}catch(e){}return false}
+function cadOfferRecovery(){let r=null;try{r=JSON.parse(localStorage.getItem('zsRecovery')||'null')}catch(e){}if(!r||!r.snap)return false;
+ if(Date.now()-(r.at||0)>3*86400000){try{localStorage.removeItem('zsRecovery')}catch(e){}return false}
  const bar=document.createElement('div');bar.id='recoverBar';bar.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#2b2b2b;color:#eee;border:1px solid #c0392b;border-radius:8px;padding:10px 14px;box-shadow:0 8px 30px #0008;max-width:min(560px,92vw);font-size:13px';
  bar.innerHTML=`The page stopped while opening <b>${esc(r.file||'a DWG')}</b>. Restore your plan as it was just before? <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end"><button id="recNo">Discard</button><button class="pri" id="recYes">Restore</button></div>`;
- document.body.appendChild(bar);const end=()=>{try{localStorage.removeItem('dsRecovery')}catch(e){}bar.remove()};
+ document.body.appendChild(bar);const end=()=>{try{localStorage.removeItem('zsRecovery')}catch(e){}bar.remove()};
  $('recYes').onclick=()=>{try{loadProjectObj(JSON.parse(r.snap));toast('Plan restored. That DWG can\'t be read here — save it as DXF from your CAD app and import that.',6000)}catch(e){toast('Could not restore: '+e.message)}end()};
  $('recNo').onclick=end;return true}
 setTimeout(cadOfferRecovery,600);
@@ -5162,9 +5168,9 @@ async function cadOpenFile(f){if(cadBusy)return;cadBusy=true;const msg=t=>{const
   const buf=await f.arrayBuffer();let db;
   if(/\.dwg$/i.test(f.name)){
    // a broken DWG can crash the browser tab (the reader is native code): keep a copy of the plan first
-   let kept=false;try{localStorage.setItem('dsRecovery',JSON.stringify({at:Date.now(),why:'dwg',file:f.name,snap:projectSnap()}));kept=true}catch(e){}
+   let kept=false;try{localStorage.setItem('zsRecovery',JSON.stringify({at:Date.now(),why:'dwg',file:f.name,snap:projectSnap()}));kept=true}catch(e){}
    if(!kept&&S.objs.length&&!confirm('Opening a DWG is new and a damaged file can stop the page. Your plan is too big to keep a safety copy in this browser — save it first (☰ → Save) if it has unsaved work.\n\nContinue?'))throw new Error('Cancelled — save your plan, then open the DWG again (or use DXF).');
-   try{db=await cadReadDwg(buf,msg)}finally{try{localStorage.removeItem('dsRecovery')}catch(e){}}}
+   try{db=await cadReadDwg(buf,msg)}finally{try{localStorage.removeItem('zsRecovery')}catch(e){}}}
   else{let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1252').decode(buf)}db=cadParseDxf(txt)}
   await paYield();cadPrepare(db,f.name);return cadLast}
  catch(e){msg('⚠ '+(e.message||e));return null}
@@ -5822,7 +5828,7 @@ $('bDoorSched').onclick=()=>{const doors=S.objs.filter(o=>o.type==='door');
  const r=['Mark,Floor,Type,Width (mm),Swing'];
  doors.forEach((d,i)=>r.push(`"D${(i+1).toString().padStart(2,'0')}","${fname.replace(/"/g,'""')}","${DT[d.dtype]||d.dtype}",${d.wmm||900},"${SW[d.swing]||d.swing||''}"`));
  dl(`door_schedule_${fname.replace(/[^a-z0-9]+/ig,'_')}.csv`,URL.createObjectURL(new Blob([r.join('\n')],{type:'text/csv'})))};
-$('bSave').onclick=()=>dl('zoning_project.json',URL.createObjectURL(new Blob([projectSnap()],{type:'application/json'})));
+$('bSave').onclick=()=>dl('zoning_studio_project.json',URL.createObjectURL(new Blob([projectSnap()],{type:'application/json'})));
 $('bOpen').onclick=()=>$('fOpen').click();
 $('fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>loadProjectObj(JSON.parse(t)));e.target.value=''};
 /* ---------- version history (in-session) ---------- */
@@ -7616,6 +7622,7 @@ const tTab=id=>()=>{if(typeof switchTab==='function')switchTab(id);if(typeof set
 const tGroupOpen=id=>()=>{const g=$(id);if(g)g.classList.remove('collapsed')};
 const tMenu=()=>{setTimeout(()=>toggleHamMenu(true),0)};
 const tTool=t=>()=>{const b=document.querySelector(`nav [data-t="${t}"]`);return tVisible(b)?b:(b&&b.closest('.toolgrp'))||b};
+const tSyn=()=>{tTab('pSyn')();if(typeof ssRenderPanel==='function')ssRenderPanel()};
 const tLobby=()=>{tTab('pL')();if(typeof lfRender==='function')lfRender()};
 const tZones=()=>S.objs.filter(o=>isZone(o)&&layerVisible(o));
 const tSelZone=()=>{const z=tZones();if(z.length){sels=[z[z.length-1]];loadSel();sync()}};
@@ -7623,7 +7630,7 @@ const tSelTwo=()=>{const z=tZones();if(z.length>=2){sels=[z[0],z[1]];loadSel();s
 const tSample=()=>{$('paste').value='Function\tArea\tQty\tGroup\nReception\t40\t1\tFront\nWaiting\t25\t1\tFront\nMeeting Room\t18\t3\tMeet\nOpen Workspace\t160\t1\tWork\nPantry\t20\t1\tSupport\nStore\t10\t2\tSupport';
  if(typeof setUnit==='function')setUnit('m²');$('bPaste').click();setTimeout(()=>{try{const u=$('mUnit');if(u){u.value='m²';u.dispatchEvent(new Event('change'))}}catch(e){}},50)};
 const TOURS=[
-{id:'ui',title:'1 · The interface',sub:'Top bar, menu, tools, panels, canvas',steps:[
+{id:'ui',title:'1 · Get to know Zoning Studio',sub:'Top bar, menu, tools, panels, canvas, saving, settings, privacy',steps:[
  {title:'Welcome to Zoning Studio',body:'This tour shows where everything is. It takes about 2 minutes. Use <b>Next</b> and <b>Back</b>, or press <b>Esc</b> to leave at any time.'},
  {sel:'header',title:'Top bar',body:'The main actions for the whole project live here: the floor plan, the space program, cloud, units, the scale, undo/redo and the menu.'},
  {sel:'#bPlan',title:'Floor plan',body:'Bring in a reference drawing to trace over — an image, a PDF, or a DXF/DWG (read at true scale).'},
@@ -7646,8 +7653,11 @@ const TOURS=[
  {sel:'aside .tabs',before:tTab('pP'),title:'Properties (right)',body:'<b>Program</b> space program · <b>Zones</b> area by function · <b>Flow</b> adjacency · <b>Syntax</b> space syntax · <b>Properties</b> the selected object and display settings · <b>Lobby</b> gates and queues · <b>Comments</b>.'},
  {sel:'#dragSide',title:'Move, minimise, resize',body:'Same buttons as the tool panel. Float it with <b>⧉</b>, drag the title bar, minimise with <b>–</b>, and drag the bottom-right corner to resize.'},
  {sel:'#cvw',title:'The canvas',body:'Your plan. Wheel to zoom, hold <kbd>Space</kbd> and drag to pan. The north arrow, scale bar, axis gizmo and 2D/3D switch float on top — each has a ⚙ for lock and size.'},
- {sel:'footer',title:'Status bar',body:'Autosave status (your work is kept in this browser as you go — still use <b>💾 Save</b> for a file), scale, cursor position, zoom, selection, and a command line: type <kbd>REC</kbd>, <kbd>LINE</kbd> … and press Enter, like AutoCAD.'},
- {title:'That is the tour',body:'Next, take <b>2 · Your first floor plan</b> to draw your first rooms. All tours are in <b>☰ → 🎓 Guided tours</b>, and the full guide is in the <b>1. Documentation</b> tab.'}]},
+ {sel:'#bSave',before:tMenu,title:'Save your work',body:'<b>💾 Save</b> downloads <code>zoning_studio_project.json</code> — the copy you keep, share or archive. <b>📂 Open</b> loads it back.'},
+ {sel:()=>{const f=$('fSave');return tVisible(f)?f:document.querySelector('footer')},title:'Autosave',body:'As you work, Zoning Studio keeps a copy <b>in this browser</b> a couple of seconds after each change (status bar: <i>✔ Autosaved</i>). After a crash or reload you are offered <b>Restore it</b>. If you close the tab with work not saved to a file or Cloud, the browser warns you first.'},
+ {sel:'#setRemember',before:()=>{toggleHamMenu(false);openSettingsModal()},hl:el=>el.closest('label'),title:'Settings and API keys',body:'<b>☰ → ⚙ Settings</b> holds the optional AI and Google Maps keys. They are kept only until you close the tab, unless you tick <b>Remember keys on this device</b> — don\'t tick it on a shared computer.'},
+ {sel:'footer',before:()=>{if($('settingsModal').style.display==='flex')closeSettingsModal()},title:'Status bar',body:'Autosave status (your work is kept in this browser as you go — still use <b>💾 Save</b> for a file), scale, cursor position, zoom, selection, and a command line: type <kbd>REC</kbd>, <kbd>LINE</kbd> … and press Enter, like AutoCAD.'},
+ {title:'That is the tour',body:'Your work stays in your browser unless you use Cloud or an AI feature — see <b>Privacy &amp; data</b> in the <b>1. Documentation</b> tab. Next, take <b>2 · Your first floor plan</b>. All tours are in <b>☰ → 🎓 Guided tours</b>.'}]},
 {id:'plan',title:'2 · Your first floor plan',sub:'Upload, scale, north, units, first zone, naming, circulation',steps:[
  {title:'Your first floor plan',body:'You will load a plan, give it a real scale, set north and units, draw and name a room, and set its circulation. Steps marked <b>Try it</b> wait for you — or press Next.'},
  {sel:'#bPlan',title:'1. Upload a floor plan',body:'Click <b>📂 Floor plan</b> and pick an image or PDF of your plan (DXF/DWG also work and come in at true scale). No plan? Skip — you can draw on a blank canvas.',wait:()=>!!S.plan,tryIt:true},
@@ -7664,8 +7674,8 @@ const TOURS=[
  {sel:'#iSpaceType',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},title:'Circulation amount',body:'<b>Shared / open</b> uses 25%, <b>Individual</b> (offices, cabins) 45%. Or type your own <b>Circulation %</b>. Buffer area = zone area × this %.'},
  {sel:tTool('boundary'),title:'8. Usable floor',body:'Draw a <b>Boundary</b> (<kbd>U</kbd>, under the Zone button) around the usable floor. Auto-layout fills it, and the program counts against it.'},
  {sel:'nav [data-grp="wall"]',title:'9. Walls and doors',body:'Draw walls with <b>Wall</b> (<kbd>W</kbd>), or right-click zones → <b>Generate walls</b>. Then add <b>Doors</b> (<kbd>D</kbd>) on the walls.'},
- {title:'Done',body:'You have a scaled plan with named rooms. Next: <b>3 · Space program to layout</b>.'}]},
-{id:'prog',title:'3 · Space program to layout',sub:'Import, map columns, shapes, first pass, locks, grouping, transforms',steps:[
+ {title:'Done',body:'You have a scaled plan with named rooms. Next: <b>3 · From space program to layout</b>.'}]},
+{id:'prog',title:'3 · From space program to layout',sub:'Import, map columns, shapes, first pass, locks, grouping, transforms',steps:[
  {title:'From a room list to a layout',body:'You will import a space program, map its Excel columns, generate a first-pass layout, then control the shapes with locks, grouping and transforms.'},
  {sel:'#progEmpty button.pri',before:tTab('pP'),title:'1. Import the program',body:'Click <b>Import space program</b>. (If a program is already loaded, use <b>➕ Import additional program</b> lower down.)',wait:()=>$('modal').style.display==='flex',tryIt:true},
  {sel:'#dz',before:()=>{if($('modal').style.display!=='flex')openImport()},title:'2. Your file',body:'Drop a <b>.csv</b> or <b>.xlsx</b> here, or click to browse. You can also paste rows straight from Excel below (include the header row).',action:{label:'Use sample data',run:tSample}},
@@ -7683,11 +7693,11 @@ const TOURS=[
  {sel:'#bCombineUnit',before:()=>{tSelTwo();tTab('pS')();tGroupOpen('pgObject')()},title:'12. Combine into a unit',body:'Groups 2+ touching zones under one name and area — e.g. Reception + Waiting → "Reception Lobby". Each keeps its outline. <b>✂ Split unit</b> undoes it.'},
  {sel:'#iShapeChange',before:()=>{tSelZone();tTab('pS')();tGroupOpen('pgObject')()},title:'13. Change shape, same area',body:'Turn the selected zones into a rectangle, rounded rectangle, circle or hexagon. Each one <b>keeps its own area</b>. Right-click a shape for the same menu.'},
  {sel:'nav [data-t="rotate"]',title:'14. Rotate',body:'<b>Rotate</b> (<kbd>O</kbd>): drag to turn in 10° steps (<kbd>Shift</kbd> = 90°), or type an angle and press Enter.'},
- {title:'Done',body:'You went from a room list to a controlled first-pass layout. Next: <b>4 · Lobby flow &amp; security</b>.'}]},
+ {title:'Done',body:'You went from a room list to a controlled first-pass layout. Next: <b>4 · Lobby flow &amp; security</b>, or <b>5 · Space syntax</b>.'}]},
 {id:'lobby',title:'4 · Lobby flow & security',sub:'Turnstiles, screening, queues, tailgating, simulation',steps:[
  {title:'Lobby flow and security',body:'You will place turnstiles and screening, size the gate line and queue for the morning peak, check tailgating, and run a simulation of people on your plan.'},
  {sel:'nav [data-t="security"]',title:'1. Place the equipment',body:'Pick <b>Equip</b> (<kbd>E</kbd>) and click on the plan to place a lane. Place one symbol per lane, side by side across the entry.',base:()=>S.objs.filter(o=>o.type==='security').length,wait:b=>S.objs.filter(o=>o.type==='security').length>b,tryIt:true},
- {sel:'#iEquip',before:()=>{const g=S.objs.filter(o=>o.type==='security');if(g.length){sels=[g[g.length-1]];loadSel();sync()}tTab('pS')();tGroupOpen('pgObject')()},title:'2. Choose the type',body:'<b>Turnstile</b> (tripod), <b>Speed gate</b> (glass barrier), <b>PD gate</b> (wide / accessible lane), <b>Security scanner</b> (walk-through metal detector) or <b>Baggage scanner</b>. Scanners are the screening stage before the gates.'},
+ {sel:()=>{const e=$('iEquip');return tVisible(e)?e:document.querySelector('nav [data-t="security"]')},before:()=>{const g=S.objs.filter(o=>o.type==='security');if(g.length){sels=[g[g.length-1]];loadSel();sync()}tTab('pS')();tGroupOpen('pgObject')()},title:'2. Choose the type',body:'Select a placed lane; in <b>Properties</b> pick its kind: <b>Turnstile</b> (tripod), <b>Speed gate</b> (glass barrier), <b>PD gate</b> (wide / accessible lane), <b>Security scanner</b> (walk-through metal detector) or <b>Baggage scanner</b>. Scanners are the screening stage before the gates.'},
  {sel:'#lfPop',before:tLobby,hl:el=>el.closest('.box'),title:'3. Who arrives',body:'Open the <b>Lobby</b> tab. Enter the <b>population</b>, today\'s <b>attendance %</b>, and the <b>peak 5-minute arrival %</b> — CIBSE design values are 12–15%, measured modern offices about 6–8%.'},
  {sel:'#lfCred',before:tLobby,title:'Credential and targets',body:'The <b>credential</b> (card, mobile, face, QR) changes the time per passage. Set the <b>target wait</b> (95% of people wait less) and the <b>design queue LOS</b>.'},
  {sel:'#tLfGates',before:tLobby,hl:el=>el.closest('.box'),title:'4. Gates and screening',body:'<b>Plan</b> = lanes found on your drawing. Change <b>Use</b> to test other counts, and <b>p/min</b> / <b>CV</b> for other equipment. Defaults come from manufacturer and trade-press data.'},
@@ -7699,13 +7709,32 @@ const TOURS=[
  {sel:'#bLfPlay',before:tLobby,hl:el=>el.closest('.row'),title:'10. Play it back',body:'Press ▶ or drag the slider. Blue = walking, amber = queuing, green = at the gate. Change the speed on the right.'},
  {sel:'#lfShowLos',before:tLobby,hl:el=>el.closest('label'),title:'11. Crowding map',body:'Shows the worst crowding (30-second average) as Fruin LOS colours. The table above gives waits, the peak queue, tailgate attempts and anyone left queuing outside.'},
  {sel:'#lfSrc',before:tLobby,hl:el=>el.closest('.box'),title:'12. Data and assumptions',body:'Every default has a source or a stated assumption. Check them against your project and change any input.'},
- {title:'Done',body:'You sized the gate line, the queue and the tailgating risk, and tested them with a simulation. All tours: <b>☰ → 🎓 Guided tours</b>.'}]}];
+ {title:'Done',body:'You sized the gate line, the queue and the tailgating risk, and tested them with a simulation. Next: <b>5 · Space syntax</b>. All tours: <b>☰ → 🎓 Guided tours</b>.'}]},
+{id:'syntax',title:'5 · Space syntax',sub:'Room graph, readings, visibility (VGA), agents, axial & segment map',steps:[
+ {title:'Space syntax',body:'Space syntax scores how a layout works for people: how easy each room is to reach, what can be seen from where, and which routes carry movement. Draw zones with walls and doors first (tour 2). This tour uses the <b>Syntax</b> tab.'},
+ {sel:'#ssEntry',before:tSyn,hl:el=>el.closest('.row'),title:'1. Entrance',body:'Depth is counted from the entrance. <b>Auto</b> uses the zone with an exterior door (a door with a zone on one side only), else the largest zone. Pick one here to override it.'},
+ {sel:'#ssCarrier',before:tSyn,hl:el=>el.closest('label'),title:'2. The outside node',body:'Hillier &amp; Hanson start the graph from the <b>outside</b> (the carrier). Keep it on to match published practice: the entrance room is then depth 1.'},
+ {sel:'#ssOpenEdges',before:tSyn,hl:el=>el.closest('label'),title:'3. Open plans',body:'When on, zones that touch along 0.6 m or more with no wall between count as connected — use it for open-plan layouts.'},
+ {sel:'#ssRadius',before:tSyn,title:'4. Local radius',body:'Local integration looks only this many steps around each room (R3 is the classic). Larger = more of the plan counted.'},
+ {sel:'#bSsRun',before:tSyn,title:'5. Run the room graph',body:'Press <b>▶ Analyse room graph</b>. Each zone gets integration, depth, connectivity, choice, control, entropy and a space type. Non-convex zones get a dashed orange outline — split them for a true convex map.',wait:()=>!!(typeof ssGraph!=='undefined'&&ssGraph),tryIt:true},
+ {sel:'#ssMetric',before:tSyn,title:'6. Colour the plan',body:'Pick the measure to colour zones by: red = high (e.g. most integrated), blue = low. <b>Depth</b> is the other way round: red = near the entrance.'},
+ {sel:'#tSs',before:tSyn,hl:el=>el.closest('.scroll'),title:'7. The table',body:'Zones sorted by integration. Click a row to select that zone on the plan. <b>CSV</b> exports every measure.'},
+ {sel:'#bSsJgraph',before:tSyn,title:'8. Justified graph',body:'Rooms in rows by depth from the outside. A tall, thin tree = deep and segregated; a short, wide one with rings = shallow and well connected. Download it as SVG.'},
+ {sel:'#ssReadings',before:tSyn,title:'9. Readings',body:'<b>Intelligibility</b> (can you read the whole plan from what you see locally?), <b>synergy</b>, the <b>difference factor</b> between functions, mean entropy, space types, and whether public spaces are integrated and back-of-house ones tucked away.'},
+ {sel:'#vgaCell',before:tSyn,hl:el=>el.closest('.box'),title:'10. Visibility (VGA)',body:'A grid over the floor: which spots see which. Pick the grid size and the measure — visual integration, connectivity, depth, walking distance, isovist area, clustering, control, entropy, through-vision.'},
+ {sel:'#bVgaRun',before:tSyn,title:'11. Run the visibility analysis',body:'Press <b>▶ Run visibility analysis</b> for the heatmap. Tick <i>Furniture blocks sight</i> to include furniture.',wait:()=>!!(typeof ssVga!=='undefined'&&ssVga),tryIt:true},
+ {sel:'#bAgRun',before:tSyn,title:'12. Agents',body:'Walkers look ahead (170°), pick a spot they can see, walk 3 steps and look again. The footfall heatmap shows where movement builds up. Needs the visibility analysis.'},
+ {sel:'#bIsoPt',before:tSyn,title:'13. Isovist',body:'Click a point on the plan to see exactly what is visible from there — useful for a reception desk or a security post. Works without running anything.'},
+ {sel:'#bAxRun',before:tSyn,title:'14. Axial map',body:'Finds the fewest straight lines that pass through every zone and connection, then scores them: axial integration, connectivity, choice.',wait:()=>!!(typeof ssAxial!=='undefined'&&ssAxial),tryIt:true},
+ {sel:'#axMetric',before:tSyn,title:'15. Segment analysis',body:'The <b>NAIN</b> and <b>NACH</b> options cut the lines where they cross and count how much people must turn — the best predictor of which routes they actually use.'},
+ {sel:'#ssLegend',before:tSyn,hl:el=>el.closest('.box'),title:'16. Colour key and clear',body:'The key for whatever is shown on the plan. <b>Clear analysis</b> removes all results; nothing here changes your drawing.'},
+ {title:'Done',body:'You can now score a layout for reach, visibility and movement. Use the readings to compare design options.'}]}];
 let tourCur=null,tourIdx=0,tourPoll=null;
 function tourEls(){let o=$('tourOv');if(o)return o;o=document.createElement('div');o.id='tourOv';
  o.innerHTML='<div id="tourSpot"></div><div id="tourCard" role="dialog" aria-live="polite"><div class="tcHead"><span id="tcStep"></span><button id="tcX" title="Leave the tour (Esc)">✕</button></div><h4 id="tcTitle"></h4><div id="tcBody"></div><div id="tcTry"></div><div class="tcBtns"><button id="tcBack">Back</button><button id="tcAct" style="display:none"></button><button class="pri" id="tcNext">Next</button></div></div>';
  document.body.appendChild(o);$('tcX').onclick=tourEnd;$('tcBack').onclick=()=>tourGo(tourIdx-1);$('tcNext').onclick=()=>tourGo(tourIdx+1);return o}
-function tourStart(id){const t=TOURS.find(x=>x.id===id);if(!t)return;$('tourPick').style.display='none';$('tourHint').style.display='none';if($('toolView').style.display==='none'&&typeof showTopTab==='function'){showTopTab('tool');setTimeout(()=>{try{resize()}catch(e){}},50)}tourCur=t;tourEls().style.display='block';tourGo(0);try{localStorage.setItem('ss_tour_seen','1')}catch(e){}}
-function tourEnd(){clearInterval(tourPoll);tourPoll=null;tourCur=null;const o=$('tourOv');if(o)o.style.display='none';toggleHamMenu(false)}
+function tourStart(id){const t=TOURS.find(x=>x.id===id);if(!t)return;$('tourPick').style.display='none';$('tourHint').style.display='none';if($('toolView').style.display==='none'&&typeof showTopTab==='function'){showTopTab('tool');setTimeout(()=>{try{resize()}catch(e){}},50)}tourCur=t;tourEls().style.display='block';tourGo(0);try{localStorage.setItem('zsTourSeen','1')}catch(e){}}
+function tourEnd(){clearInterval(tourPoll);tourPoll=null;tourCur=null;try{if($('settingsModal').style.display==='flex')closeSettingsModal()}catch(e){}const o=$('tourOv');if(o)o.style.display='none';toggleHamMenu(false)}
 function tourGo(i){const t=tourCur;if(!t)return;if(i<0)i=0;if(i>=t.steps.length){tourEnd();return}tourIdx=i;clearInterval(tourPoll);tourPoll=null;
  const st=t.steps[i];if(!st.sel||!st.before||!st.before.toString().includes('tMenu'))toggleHamMenu(false);
  try{st.before&&st.before()}catch(e){}let base;try{base=st.base?st.base():undefined}catch(e){}
@@ -7731,9 +7760,9 @@ function tourPicker(){const m=$('tourPick');$('tourList').innerHTML=TOURS.map(t=
  m.querySelectorAll('[data-tour]').forEach(b=>b.onclick=()=>tourStart(b.dataset.tour));m.style.display='flex';toggleHamMenu(false)}
 $('hmTours').onclick=tourPicker;$('tourPickClose').onclick=()=>{$('tourPick').style.display='none'};
 // first visit: offer the tour once (not inside an embedded preview that can't keep storage)
-setTimeout(()=>{let seen='1';try{seen=localStorage.getItem('ss_tour_seen')}catch(e){}if(seen)return;const b=$('tourHint');if(b)b.style.display='flex'},1500);
+setTimeout(()=>{let seen='1';try{seen=localStorage.getItem('zsTourSeen')}catch(e){}if(seen)return;const b=$('tourHint');if(b)b.style.display='flex'},1500);
 $('tourHintGo').onclick=()=>{$('tourHint').style.display='none';tourStart('ui')};
-$('tourHintNo').onclick=()=>{$('tourHint').style.display='none';try{localStorage.setItem('ss_tour_seen','1')}catch(e){}};
+$('tourHintNo').onclick=()=>{$('tourHint').style.display='none';try{localStorage.setItem('zsTourSeen','1')}catch(e){}};
 
 // ========================================================================
 // V16.5: Autosave + crash recovery + "unsaved changes" warning.
