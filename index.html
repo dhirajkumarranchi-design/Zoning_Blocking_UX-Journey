@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Design Studio — Beta v16.1</title>
+<html lang="en"><head><meta charset="utf-8"><title>Design Studio — Beta v16.2</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -255,7 +255,7 @@ canvas{display:block}
 .ctxSubWrap.open>.ctxSubPanel{display:block}
 #empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}
 aside{grid-area:sd;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs div{flex:1;text-align:center;padding:11px 4px;font-size:12.5px;cursor:pointer;color:var(--mut)}
+.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs div{flex:1 1 auto;text-align:center;padding:11px 3px;font-size:12px;white-space:nowrap;cursor:pointer;color:var(--mut)}
 .tabs div.on{color:var(--txt);font-weight:600;box-shadow:inset 0 -2px 0 var(--acc)}
 .pane{display:none;flex:1;flex-direction:column;min-height:0;overflow:auto}.pane.on{display:flex}
 .box{padding:12px 14px;border-bottom:1px solid var(--line);font-size:12.5px}
@@ -387,7 +387,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Design <span>Studio</span><i class="betaTag">BETA v16.1</i></div>
+ <div class="logo">Design <span>Studio</span><i class="betaTag">BETA v16.2</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -654,7 +654,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <aside>
  <div id="dragSide" class="floatHandle" title="Drag to move (while floating)"><button id="bCollapseSide" class="tog" title="Collapse the property pane">▶</button><span>⠿ Properties</span><button id="bFloatSide" class="tog" title="Float the property pane">⧉</button></div>
- <div class="tabs"><div data-p="pP" class="on">Program</div><div data-p="pZ">Zones</div><div data-p="pF">Flow</div><div data-p="pSyn" title="Space syntax: room graph (convex map + outside node), visibility (VGA) and agents, axial and angular segment map">Syntax</div><div data-p="pS">Properties</div><div data-p="pC">Comments</div></div>
+ <div class="tabs"><div data-p="pP" class="on">Program</div><div data-p="pZ">Zones</div><div data-p="pF">Flow</div><div data-p="pSyn" title="Space syntax: room graph (convex map + outside node), visibility (VGA) and agents, axial and angular segment map">Syntax</div><div data-p="pS">Properties</div><div data-p="pL" title="Lobby flow: gates, queues, tailgating, simulation">Lobby</div><div data-p="pC">Comments</div></div>
  <div class="pane on" id="pP">
   <div class="box" id="progEmpty"><h4>Space program</h4>Import a CSV / Excel file or paste rows straight from Excel.<br><br><button class="pri" onclick="openImport()" style="width:100%">Import space program</button>
    <button id="bLibrary1" onclick="openLibrary()" style="width:100%;margin-top:6px">📚 Add from Library (Residential / Office)</button>
@@ -746,6 +746,43 @@ input[type=date],input[type=time]{color-scheme:dark}
    <button id="bAxCsv" style="width:100%;margin-top:6px">&#10515; Lines + segments CSV</button>
   </div>
   <div class="box"><div id="ssLegend"></div><button id="bSsClear" style="width:100%;margin-top:8px">Clear analysis</button></div>
+ </div>
+ <div class="pane" id="pL">
+  <div class="box"><h4>Lobby flow · arrival demand</h4>
+   <div class="sub">Sizes the gate line and the queue for the morning peak. Every number has a source or a stated assumption (see <b>Data &amp; assumptions</b> at the bottom). Results update as you type.</div>
+   <div class="row" style="margin-top:8px"><div><label title="Design population of the floors served by this lobby">Population (people)</label><input type="number" id="lfPop" min="1" step="10"></div><div><label title="Share of the population in the building on a peak day (hybrid work: 50–70%)">Attendance %</label><input type="number" id="lfAtt" min="1" max="100" step="5"></div></div>
+   <div class="row"><div><label title="Share of the present population arriving in the busiest 5 minutes. CIBSE Guide D design 12–15%; measured modern offices ~6–8%">Peak 5-min arrival %</label><input type="number" id="lfPeak" min="1" max="30" step="0.5"></div><div><label>Credential</label><select id="lfCred"><option value="card">Card / fob</option><option value="mobile">Mobile (NFC/BLE)</option><option value="face">Face recognition</option><option value="qr">QR code</option></select></div></div>
+   <div class="row"><div><label title="Design target: 95% of people wait less than this at each stage">Target wait (s, 95%)</label><input type="number" id="lfTarget" min="5" step="5"></div><div><label title="Fruin / TCQSM queuing level of service used to size the queue area">Design queue LOS</label><select id="lfLos"><option>A</option><option>B</option><option selected>C</option><option>D</option></select></div></div>
+  </div>
+  <div class="box"><h4>Gates &amp; screening</h4>
+   <div class="sub">Lanes on the plan come from the security symbols you placed (Equip tool). Change "Use" to test other counts. Rates are per lane, one direction, including the credential check.</div>
+   <div class="scroll" style="max-height:none"><table><thead><tr><th>Type</th><th class="n" title="Lanes drawn on this floor">Plan</th><th class="n">Use</th><th class="n" title="Persons per minute per lane">p/min</th><th class="n" title="Coefficient of variation of service time">CV</th></tr></thead><tbody id="tLfGates"></tbody></table></div>
+   <button id="bLfPlan" style="width:100%;margin-top:6px">↺ Use plan counts</button>
+  </div>
+  <div class="box"><h4>Tailgating</h4>
+   <div class="sub">A tailgate attempt = a second person follows on one credential. <b>Stopped</b> = the gate blocks them (adds a reset delay). <b>Detected</b> = an alarm is raised. What gets through unseen is an unauthorised entry.</div>
+   <div class="row" style="margin-top:6px"><div><label title="Share of passages where someone tries to follow without tapping (assumption)">Attempt rate %</label><input type="number" id="lfTg" min="0" max="60" step="0.5"></div><div><label title="Entries per person per day (arrival + return from lunch)">Entries / person / day</label><input type="number" id="lfEpd" min="1" max="6" step="0.5"></div></div>
+   <div class="scroll" style="max-height:none"><table><thead><tr><th>Type</th><th class="n">Stopped %</th><th class="n">Detected %</th></tr></thead><tbody id="tLfTg"></tbody></table></div>
+  </div>
+  <div class="box" id="lfResults"><h4>Results</h4><div id="lfRes"></div></div>
+  <div class="box"><h4>Queue area</h4>
+   <div class="row"><div><label>Queue / lobby zone</label><select id="lfZone"></select></div></div>
+   <div id="lfArea" class="sub" style="margin-top:6px"></div>
+  </div>
+  <div class="box"><h4>Simulation (agents on the plan)</h4>
+   <div class="sub">People arrive through the entrance on the peak profile, walk to the gate with the shortest expected time, queue in line (0.7 m apart), get served with a random service time, and some try to tailgate. Needs zones, gates and an entrance.</div>
+   <div class="row" style="margin-top:6px"><div><label>Entrance</label><select id="lfSpawnMode"><option value="auto">Exterior doors (auto)</option><option value="pick">Point I pick on the plan</option></select></div></div>
+   <button id="bLfPick" style="width:100%;margin-top:6px;display:none">📍 Pick entrance point</button>
+   <button class="pri" id="bLfRun" style="width:100%;margin-top:8px">&#9654; Run simulation</button>
+   <div id="lfProgWrap" style="display:none;margin-top:8px;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden"><div id="lfProg" style="height:100%;width:0;background:var(--acc)"></div></div>
+   <div class="row" style="margin-top:8px;align-items:center"><button id="bLfPlay" style="flex:0 0 auto">▶</button><input type="range" id="lfTime" min="0" max="0" value="0" style="flex:1"><select id="lfSpeed" style="flex:0 0 70px"><option value="10">×10</option><option value="30" selected>×30</option><option value="60">×60</option><option value="120">×120</option></select></div>
+   <div id="lfClock" class="sub"></div>
+   <label><input type="checkbox" id="lfShowAgents" checked> Show people</label>
+   <label><input type="checkbox" id="lfShowLos"> Show worst crowding (LOS map)</label>
+   <div id="lfSimRes" class="sub" style="margin-top:6px"></div>
+   <div class="row" style="margin-top:6px"><button id="bLfCsv" style="flex:1">&#10515; Results CSV</button><button id="bLfClear" style="flex:1">Clear</button></div>
+  </div>
+  <div class="box"><h4>Data &amp; assumptions</h4><div id="lfSrc" class="sub"></div></div>
  </div>
  <div class="pane" id="pS">
   <div class="pgroup" id="pgTransform"><div class="pgroupHdr" onclick="togglePGroup('pgTransform')"><span class="car">▾</span>Transform</div><div class="pgroupBody">
@@ -3215,7 +3252,7 @@ function draw(){if(mode3D){const b=$('multiSelBar');if(b)b.classList.remove('sho
  drawColGrid(ctx,view.k);
  drawGridLines(ctx,view.k);
  drawCircRings(ctx,view.k);
- S.objs.forEach(o=>{if(layerVisible(o))drawObj(o,ctx,view.k)});drawUnits(ctx,view.k);if(typeof drawSyntax==='function')drawSyntax(ctx,view.k);if(typeof drawPlanIssues==='function')drawPlanIssues(ctx,view.k);drawTouchingSeams(ctx,view.k);drawMergeSplash(ctx,view.k);drawColumns(ctx,view.k);drawBound(ctx,view.k);drawFlows(ctx,view.k);drawDayShadows(ctx,view.k);drawEnvelope(ctx,view.k);
+ S.objs.forEach(o=>{if(layerVisible(o))drawObj(o,ctx,view.k)});drawUnits(ctx,view.k);if(typeof drawSyntax==='function')drawSyntax(ctx,view.k);if(typeof drawLobby==='function')drawLobby(ctx,view.k);if(typeof drawPlanIssues==='function')drawPlanIssues(ctx,view.k);drawTouchingSeams(ctx,view.k);drawMergeSplash(ctx,view.k);drawColumns(ctx,view.k);drawBound(ctx,view.k);drawFlows(ctx,view.k);drawDayShadows(ctx,view.k);drawEnvelope(ctx,view.k);
  sels.forEach((o,i)=>{const b=bbox(o),pd=4/view.k;ctx.setLineDash([6/view.k,4/view.k]);ctx.strokeStyle=i===sels.length-1?'#d35400':'#f0b27a';ctx.lineWidth=2/view.k;ctx.strokeRect(b.x-pd,b.y-pd,b.w+2*pd,b.h+2*pd);ctx.setLineDash([]);
   // Task #127: 8 Photoshop-style handles (corners + edge midpoints) instead of the old lone
   // tl corner square -- small squares on corners, small diamonds on edge midpoints.
@@ -6870,7 +6907,7 @@ function ssRenderLegend(){const el=$('ssLegend');if(!el)return;
  const d=met==='depth'||met==='conn'||met==='thru'?0:met==='walk'||met==='iso'?1:2,u=met==='walk'?' m':met==='iso'?' m²':met==='agent'?' (log)':'';
  el.innerHTML=`<div class="sub" style="margin-bottom:4px">${esc(name)}${useV?' (heatmap)':''}</div><div style="height:10px;border-radius:5px;background:linear-gradient(90deg,${SS_PAL[0]},${SS_PAL[8]},${SS_PAL[16]},${SS_PAL[24]},${SS_PAL[32]})"></div>`+
   `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px"><span>${inv?ssFmt(hi,d)+u+(met==='walk'?' (far)':' (deep)'):ssFmt(lo,d)+u+' (low)'}</span><span>${inv?ssFmt(lo,d)+u+(met==='walk'?' (near)':' (shallow)'):ssFmt(hi,d)+u+' (high)'}</span></div>`}
-function ssOnSync(){if(!$('pSyn'))return;if($('pSyn').classList.contains('on'))ssRenderEntry();
+function ssOnSync(){if(typeof lfRender==='function'&&$('pL')&&$('pL').classList.contains('on'))lfRender();if(!$('pSyn'))return;if($('pSyn').classList.contains('on'))ssRenderEntry();
  const hasA=typeof ssAxial!=='undefined'&&ssAxial;if(!ssGraph&&!ssVga&&!hasA)return;const sig=ssSig(),g0=ssStale.graph,v0=ssStale.vga,a0=ssStale.ax;
  if(ssGraph)ssStale.graph=ssGraph.sig!==sig;if(ssVga)ssStale.vga=ssVga.sig!==sig;if(hasA)ssStale.ax=ssAxial.sig!==sig;
  if(g0!==ssStale.graph||v0!==ssStale.vga||a0!==ssStale.ax)ssRenderPanel()}
@@ -7160,6 +7197,238 @@ $('bAgRun').onclick=()=>{ssRunAgents().catch(e=>{ssSetMsg('agMsg','Agent analysi
 ['axMetric','axShow'].forEach(id=>$(id).onchange=()=>{ssRenderLegend();draw()});
 $('ssCarrier').onchange=()=>{if(ssGraph)ssRunGraph()};$('ssRadius').onchange=()=>{if(ssGraph)ssRunGraph()};
 $('bAxCsv').onclick=()=>{const c=ssAxCsv();if(!c){toast('Generate the axial map first');return}dl('axial_segment_map.csv',URL.createObjectURL(new Blob([c],{type:'text/csv'})))};
+
+// ========================================================================
+// V16.3: Lobby flow -- gate line + queue sizing, tailgating, and an agent simulation.
+// Calculator: each stage (1 = screening, 2 = access gates) is an M/G/c queue (Poisson arrivals,
+//   general service time): Erlang C for the chance to wait, Allen-Cunneen for the M/G/c wait
+//   Wq = Wq(M/M/c) * (1 + CV^2) / 2, tail P(W > t) ~ C * exp(-(c*mu - lambda) * t * 2 / (1 + CV^2)).
+//   Over the 60-minute peak profile a 5-minute fluid model carries any backlog forward (the
+//   queue that builds when arrivals beat capacity for a while).
+// Queue area: Fruin / TCQSM queuing LOS (m2 per person): A >= 1.2, B 0.9, C 0.65, D 0.28, E 0.19.
+// Simulation: agents on a 0.4 m grid with walls (doors open); each picks the lane with the lowest
+//   walk time + expected queue time, queues along the walking path 0.5 m apart, gets a Gamma
+//   service time, and may try to tailgate. Results are derived (not saved); inputs live in S.lobby.
+// ========================================================================
+const LF_KINDS=['scanner','baggage','turnstile','speedgate','pdgate'];
+const LF_DEF={
+ turnstile:{lbl:'Tripod turnstile',stage:2,rate:25,cv:.45,stop:85,det:10},
+ speedgate:{lbl:'Speed gate (glass barrier)',stage:2,rate:30,cv:.4,stop:60,det:95},
+ pdgate:{lbl:'Wide / accessible lane',stage:2,rate:15,cv:.6,stop:50,det:90},
+ scanner:{lbl:'Walk-through metal detector',stage:1,rate:6,cv:.8,stop:0,det:0},
+ baggage:{lbl:'Bag X-ray + detector lane',stage:1,rate:4,cv:.9,stop:0,det:0}};
+const LF_CRED={card:0,mobile:.5,face:-.3,qr:1.5};      // seconds added to a gate passage (stage 2)
+const LF_PROFILE=[.35,.45,.6,.75,.9,1,.95,.8,.65,.5,.4,.3]; // 12 x 5 min, peak = 1 (assumed shape)
+const LF_LOS=[['A',1.2],['B',.9],['C',.65],['D',.28],['E',.19],['F',0]];
+const LF_RESET=4,LF_FALSE=.01,LF_FALSE_T=3,LF_SPACING=.7;
+function lfLosOf(m2){for(const [l,a] of LF_LOS)if(m2>=a)return l;return'F'}
+function lfLosArea(l){const r=LF_LOS.find(x=>x[0]===l);return r?r[1]:.65}
+function lfState(){const L=S.lobby=S.lobby||{};
+ if(L.pop==null)L.pop=1000;if(L.att==null)L.att=100;if(L.peak==null)L.peak=12;if(!L.cred)L.cred='card';if(L.target==null)L.target=30;if(!L.los)L.los='C';
+ if(L.tg==null)L.tg=3;if(L.epd==null)L.epd=2;L.use=L.use||{};L.rate=L.rate||{};L.cv=L.cv||{};L.stop=L.stop||{};L.det=L.det||{};
+ LF_KINDS.forEach(k=>{const d=LF_DEF[k];if(L.rate[k]==null)L.rate[k]=d.rate;if(L.cv[k]==null)L.cv[k]=d.cv;if(L.stop[k]==null)L.stop[k]=d.stop;if(L.det[k]==null)L.det[k]=d.det});
+ return L}
+function lfGatesOnPlan(){return S.objs.filter(o=>o.type==='security'&&LF_DEF[o.kind]&&layerVisible(o))}
+function lfPlanCounts(){const c={};LF_KINDS.forEach(k=>c[k]=0);lfGatesOnPlan().forEach(o=>c[o.kind]++);return c}
+function lfUse(k){const L=lfState(),c=lfPlanCounts();return L.use[k]!=null?L.use[k]:c[k]}
+// mean service time (s) of one lane of kind k, incl. credential, tailgate resets and false alarms
+function lfSvc(k){const L=lfState(),d=LF_DEF[k];let s=60/Math.max(.1,L.rate[k]);
+ if(d.stage===2){s+=LF_CRED[L.cred]||0;const pA=L.tg/100;s+=pA*(L.stop[k]/100)*LF_RESET+LF_FALSE*LF_FALSE_T}
+ return Math.max(.5,s)}
+// Erlang C: probability an arrival waits, c servers, offered load a = lambda * s
+function lfErlangC(c,a){if(a>=c)return 1;let sum=0,t=1;for(let k=0;k<c;k++){if(k>0)t*=a/k;sum+=t}const tc=t*a/c,last=tc*c/(c-a);return last/(sum+last)}
+// one stage: lanes of mixed kinds pooled; returns steady-state stats for arrival rate lam (p/s)
+function lfStageStats(lanes,lam){const c=lanes.reduce((a,l)=>a+l.n,0);if(!c)return null;
+ const mu=lanes.reduce((a,l)=>a+l.n/l.s,0)/c,s=1/mu,cv2=lanes.reduce((a,l)=>a+l.n*l.cv*l.cv,0)/c,a=lam*s,rho=a/c;
+ if(rho>=1)return{c,mu,s,cv2,rho,stable:false,cap:c*mu};
+ const C=lfErlangC(c,a),r=(c*mu-lam)*2/(1+cv2),Wq=C/(c*mu-lam)*(1+cv2)/2,W95=C>.05?Math.log(C/.05)/r:0;
+ let Q95=0;if(C>.05)Q95=Math.max(0,(Math.log(.05/C)/Math.log(rho)-1)*(1+cv2)/2);
+ return{c,mu,s,cv2,rho,stable:true,cap:c*mu,C,Wq,W95,Lq:lam*Wq,Q95}}
+function lfCalc(){const L=lfState(),present=L.pop*L.att/100,peak5=present*L.peak/100,res={present,peak5,stages:[]};
+ const arr=LF_PROFILE.map(w=>peak5*w);res.arr=arr;res.hour=arr.reduce((a,b)=>a+b,0);
+ [1,2].forEach(st=>{const kinds=LF_KINDS.filter(k=>LF_DEF[k].stage===st),lanes=kinds.map(k=>({k,n:lfUse(k),s:lfSvc(k),cv:L.cv[k]})).filter(l=>l.n>0);
+  if(!lanes.length)return;const lamPk=peak5/300,ss=lfStageStats(lanes,lamPk);
+  // fluid backlog over the profile + the steady-state queue inside each period
+  let back=0,qMax=0,wMax=0,qs=[];arr.forEach(A=>{const cap=ss.cap*300,st_=lfStageStats(lanes,A/300);back=Math.max(0,back+A-cap);
+   const q=back+(st_&&st_.stable?st_.Q95:0);qs.push(q);if(q>qMax)qMax=q;const w=back/ss.cap+(st_&&st_.stable?st_.W95:0);if(w>wMax)wMax=w});
+  // lanes needed: same mix of kinds scaled up until rho <= 0.85 and 95% wait <= target
+  const k0=lanes.reduce((a,l)=>a.n>=l.n?a:l);let need=null;for(let c=1;c<=80;c++){const tl=[{n:c,s:k0.s,cv:k0.cv}],x=lfStageStats(tl,lamPk);if(x.stable&&x.rho<=.85&&x.W95<=L.target){need=c;break}}
+  res.stages.push({st,lanes,ss,qMax,wMax,qs,need,needKind:k0.k})});
+ // tailgating over the stage-2 lanes (weighted by lanes)
+ const g=res.stages.find(x=>x.st===2);if(g){const n=g.lanes.reduce((a,l)=>a+l.n,0),w=k=>(g.lanes.find(l=>l.k===k)||{n:0}).n/n;
+  const stop=LF_KINDS.reduce((a,k)=>a+w(k)*L.stop[k]/100,0),det=LF_KINDS.reduce((a,k)=>a+w(k)*L.det[k]/100,0),pA=L.tg/100,day=present*L.epd;
+  res.tg={pA,stop,det,attH:res.hour*pA,passH:res.hour*pA*(1-stop),alarmH:res.hour*pA*det,unseenDay:day*pA*(1-stop)*(1-det),alarmDay:day*pA*det,day}}
+ return res}
+function lfFmtT(s){return s==null||!isFinite(s)?'–':s<60?Math.round(s)+' s':(s/60).toFixed(1)+' min'}
+function lfChartSvg(res){const W=300,H=130,pad=26,arr=res.arr,mx=Math.max(1,...arr,...res.stages.map(s=>s.ss.cap*300),...res.stages.flatMap(s=>s.qs));
+ const X=i=>pad+i*(W-pad-6)/arr.length,Y=v=>H-18-(v/mx)*(H-30),bw=(W-pad-6)/arr.length-3;
+ let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:6px;max-width:${W}px">`;
+ arr.forEach((v,i)=>o+=`<rect x="${X(i)+1.5}" y="${Y(v)}" width="${bw}" height="${H-18-Y(v)}" fill="#4a9eda" fill-opacity=".55"/>`);
+ const col={1:'#9b59b6',2:'#e6a23c'};res.stages.forEach(s=>{const y=Y(s.ss.cap*300);o+=`<line x1="${pad}" y1="${y}" x2="${W-6}" y2="${y}" stroke="${col[s.st]}" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  o+=`<polyline fill="none" stroke="#e5534b" stroke-width="1.5" points="${s.qs.map((q,i)=>`${X(i)+bw/2+1.5},${Y(q)}`).join(' ')}"/>`});
+ o+=`<text x="${pad}" y="${H-4}" font-size="9" fill="currentColor" fill-opacity=".7">0</text><text x="${W-6}" y="${H-4}" font-size="9" fill="currentColor" fill-opacity=".7" text-anchor="end">60 min</text>`;
+ o+=`<text x="2" y="12" font-size="9" fill="currentColor" fill-opacity=".7">${Math.round(mx)}</text></svg>`;
+ return o+`<div class="sub"><span style="color:#4a9eda">■</span> arrivals per 5 min · <span style="color:#e6a23c">- -</span> gate capacity${res.stages.some(s=>s.st===1)?' · <span style="color:#9b59b6">- -</span> screening capacity':''} · <span style="color:#e5534b">—</span> people queuing</div>`}
+function lfRender(){if(!$('pL'))return;const L=lfState(),pc=lfPlanCounts();
+ ['Pop','Att','Peak','Target','Tg','Epd'].forEach(f=>{const el=$('lf'+f),key=f.toLowerCase();if(document.activeElement!==el)el.value=L[key]});
+ $('lfCred').value=L.cred;$('lfLos').value=L.los;
+ const tb=$('tLfGates');if(!tb.dataset.built||tb.dataset.built!==JSON.stringify(pc)){tb.innerHTML=LF_KINDS.map(k=>`<tr><td>${esc(LF_DEF[k].lbl)}${LF_DEF[k].stage===1?' <span class="sub">(screening)</span>':''}</td><td class="n">${pc[k]}</td>`+
+  `<td class="n"><input type="number" min="0" step="1" data-lf="use" data-k="${k}" style="width:46px"></td><td class="n"><input type="number" min="0.5" step="1" data-lf="rate" data-k="${k}" style="width:50px"></td><td class="n"><input type="number" min="0" max="2" step="0.05" data-lf="cv" data-k="${k}" style="width:50px"></td></tr>`).join('');tb.dataset.built=JSON.stringify(pc)}
+ const tt=$('tLfTg');if(!tt.dataset.built){tt.innerHTML=LF_KINDS.filter(k=>LF_DEF[k].stage===2).map(k=>`<tr><td>${esc(LF_DEF[k].lbl)}</td><td class="n"><input type="number" min="0" max="100" step="5" data-lf="stop" data-k="${k}" style="width:50px"></td><td class="n"><input type="number" min="0" max="100" step="5" data-lf="det" data-k="${k}" style="width:50px"></td></tr>`).join('');tt.dataset.built='1'}
+ document.querySelectorAll('#pL input[data-lf]').forEach(el=>{if(document.activeElement===el)return;const f=el.dataset.lf,k=el.dataset.k;el.value=f==='use'?lfUse(k):L[f][k]});
+ // zones
+ const zs=S.objs.filter(o=>isZone(o)&&layerVisible(o)),zsel=$('lfZone');zsel.innerHTML='<option value="">— pick the zone people queue in —</option>'+zs.map(o=>`<option value="${esc(o.id||'')}">${esc(((o.num?o.num+' ':'')+(o.name||'Zone')).trim())} · ${pxToM2(areaPx(pts(o))).toFixed(0)} m²</option>`).join('');
+ zsel.value=zs.some(o=>o.id===L.zone)?L.zone:'';
+ $('lfSpawnMode').value=L.spawn?'pick':'auto';$('bLfPick').style.display=$('lfSpawnMode').value==='pick'?'block':'none';
+ const R=lfCalc();let h=`<div class="ssRead"><b>Peak demand</b> ${Math.round(R.present)} people present · <b>${Math.round(R.peak5)}</b> in the busiest 5 min (${(R.peak5/5).toFixed(1)} per min) · ${Math.round(R.hour)} in the peak hour.</div>`;
+ if(!R.stages.length)h+=`<div class="ssRead">No gates yet. Place turnstiles / speed gates with the <b>Equip</b> tool, or type lane counts in "Use".</div>`;
+ R.stages.forEach(s=>{const ss=s.ss,name=s.st===1?'Screening':'Access gates',lanesTxt=s.lanes.map(l=>`${l.n}× ${LF_DEF[l.k].lbl.toLowerCase()}`).join(' + ');
+  const ok=ss.stable&&ss.rho<=.85&&ss.W95<=L.target;
+  h+=`<div class="ssRead"><b>${name}</b> ${ok?'✔':'⚠'} <span class="sub">${esc(lanesTxt)}</span><table style="margin-top:4px">`+
+   `<tr><td>Capacity</td><td class="n">${(ss.cap*60).toFixed(0)} /min</td><td>Utilisation</td><td class="n" style="color:${ss.rho>1?'#e5534b':ss.rho>.85?'#e6a23c':'inherit'}">${Math.round(ss.rho*100)}%</td></tr>`+
+   (ss.stable?`<tr><td>Mean wait</td><td class="n">${lfFmtT(ss.Wq)}</td><td>95% wait</td><td class="n">${lfFmtT(ss.W95)}</td></tr><tr><td>Mean queue</td><td class="n">${ss.Lq.toFixed(1)}</td><td title="95th percentile at the peak, plus any backlog">Design queue</td><td class="n">${Math.ceil(s.qMax)}</td></tr>`:
+    `<tr><td colspan="4" style="color:#e5534b">Arrivals exceed capacity — the queue grows all peak (to about <b>${Math.ceil(s.qMax)}</b> people, ~${lfFmtT(s.wMax)} wait).</td></tr>`)+
+   `</table><div class="sub">Needed for ≤85% use and 95% wait ≤ ${L.target} s: <b>${s.need??'>80'}</b> × ${esc(LF_DEF[s.needKind].lbl.toLowerCase())} (service ${s.lanes[0]?lfSvc(s.needKind).toFixed(1):'–'} s each).</div></div>`});
+ if(R.stages.length)h+=lfChartSvg(R);
+ if(R.tg){const T=R.tg;h+=`<div class="ssRead"><b>Tailgating</b> (attempt rate ${(T.pA*100).toFixed(1)}%, upper bound — the simulation counts only attempts with someone close behind)<table style="margin-top:4px"><tr><td>Attempts in peak hour</td><td class="n">${T.attH.toFixed(0)}</td></tr><tr><td>Stopped by the gates</td><td class="n">${Math.round(T.stop*100)}%</td></tr><tr><td>Alarms in peak hour</td><td class="n">${T.alarmH.toFixed(0)}</td></tr><tr><td><b>Unseen unauthorised entries / day</b></td><td class="n"><b>${T.unseenDay.toFixed(1)}</b></td></tr></table><div class="sub">Out of ${Math.round(T.day)} entries a day. Stopped attempts add a ${LF_RESET} s reset to the gate, already counted in the wait above.</div></div>`}
+ $('lfRes').innerHTML=h;
+ // queue area
+ const peakQ=R.stages.reduce((a,s)=>a+s.qMax,0),need=peakQ*lfLosArea(L.los),z=zs.find(o=>o.id===L.zone);
+ let ah=`Peak queue ${Math.ceil(peakQ)} people → at LOS ${L.los} (${lfLosArea(L.los)} m²/person) the queue needs <b>${need.toFixed(1)} m²</b>, plus walking space beside it.`;
+ if(z){const A=pxToM2(areaPx(pts(z)));if(peakQ<1)ah+=`<br>Zone "${esc(z.name||'Zone')}" is ${A.toFixed(0)} m² — no standing queue forms, so it stays LOS A.`;else{const per=A/peakQ;ah+=`<br>Zone "${esc(z.name||'Zone')}" is ${A.toFixed(0)} m² → ${per.toFixed(2)} m²/person → <b>LOS ${lfLosOf(per)}</b> if the whole zone holds the queue. ${A<need?'<span style="color:#e5534b">Too small for the design LOS.</span>':''}`}}
+ $('lfArea').innerHTML=ah;
+ $('lfSrc').innerHTML=LF_SRC;if(lfSim)lfRenderSim()}
+const LF_SRC=`<b>Gate rates</b> (per lane, one direction): tripod 20–40/min, optical speed gates 40–60/min, full-height 15–25/min (Coram, 2026); optical turnstiles with barriers ~30/min <i>including access-control processing</i> (Security Magazine); tripod ~30/min, security revolving door 20/min, security portal 6/min (Security Today, 2017); maker specs 25–60/min (Hikvision). Defaults use the realistic, access-control-included end: tripod 25, speed gate 30.<br>
+<b>Assumed</b> (no good public data): wide/accessible lane 15/min; walk-through metal detector with pocket divest 6/min; bag X-ray lane 4/min; service-time CV 0.4–0.9.<br>
+<b>Credential</b> (assumed time vs card): mobile +0.5 s, face −0.3 s (terminals match in ~0.2 s, Dahua/Hikvision), QR +1.5 s.<br>
+<b>Peak arrivals</b>: lift design uses the share of population in the busiest 5 min — historically 15%, CIBSE Guide D templates peak ~13%, while a survey of nine London offices measured ~6% (Designing Buildings Wiki / Stanhope; Peters Research). Default 12%. The 60-min profile shape around the peak is assumed.<br>
+<b>Queue LOS</b> (Fruin, used in TCRP's TCQSM): A ≥1.2 m²/person, B 0.9–1.2, C 0.65–0.9, D 0.28–0.65, E 0.19–0.28, F &lt;0.19. Spacing in a queue line: LOS A 1.2 m, B 1.1–1.2 m (TCQSM); the simulation uses 0.7 m (assumed, typical tight office queue). Walking speed 1.2 m/s average, 1.5 m/s free flow (HCM, via IIT Bombay notes); agents walk 1.3 ± 0.24 m/s.<br>
+<b>Tailgating</b>: no good public data for gate lines. Door logs in one study found tailgating in 40–60% of entries at some unbarriered office doors (Univ. of Illinois). Default attempt rate 3% at barriered gates is an assumption; the stop/detect shares per gate type are assumptions (optical sensors detect, barriers block, tripods mostly block). Reset after a blocked attempt ${LF_RESET} s; false alarms ${LF_FALSE*100}% of passages, ${LF_FALSE_T} s each (assumed).<br>
+<b>Maths</b>: M/G/c queue — Erlang C with the Allen–Cunneen correction; design queue = 95th percentile (M/M/c tail stretched by (1+CV²)/2); 5-minute fluid model for backlog. The simulation checks this on your actual plan.`;
+function lfBind(){document.querySelectorAll('#pL input[data-lf]').forEach(el=>el.oninput=()=>{const L=lfState(),f=el.dataset.lf,k=el.dataset.k,v=parseFloat(el.value);if(!isFinite(v))return;L[f][k]=v;lfRender()})}
+['Pop','Att','Peak','Target','Tg','Epd'].forEach(f=>$('lf'+f).oninput=e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;lfState()[f.toLowerCase()]=v;lfRender()});
+$('lfCred').onchange=e=>{lfState().cred=e.target.value;lfRender()};$('lfLos').onchange=e=>{lfState().los=e.target.value;lfRender()};
+$('lfZone').onchange=e=>{lfState().zone=e.target.value||null;lfRender()};
+$('bLfPlan').onclick=()=>{lfState().use={};lfRender()};
+new MutationObserver(lfBind).observe($('tLfGates'),{childList:true});new MutationObserver(lfBind).observe($('tLfTg'),{childList:true});
+document.querySelector('[data-p="pL"]').addEventListener('click',()=>lfRender());
+// ---------------- simulation ----------------
+var lfSim=null,lfPickMode=false,lfPlay=null;
+$('lfSpawnMode').onchange=e=>{if(e.target.value==='auto'){lfState().spawn=null}$('bLfPick').style.display=e.target.value==='pick'?'block':'none';draw()};
+$('bLfPick').onclick=()=>{lfPickMode=!lfPickMode;$('bLfPick').textContent=lfPickMode?'📍 Click the entrance on the plan… (click here to stop)':'📍 Pick entrance point';cv.style.cursor=lfPickMode?'crosshair':''};
+cv.addEventListener('mousedown',e=>{if(!lfPickMode||e.button!==0)return;const w=toW(e.offsetX,e.offsetY);lfState().spawn={x:w.x,y:w.y};lfPickMode=false;$('bLfPick').textContent='📍 Pick entrance point';cv.style.cursor='';e.stopImmediatePropagation();draw()},true);
+function lfRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function lfGamma(rnd,mean,cv){if(cv<=.01)return mean;const k=1/(cv*cv),th=mean/k;const g=kk=>{if(kk<1)return g(kk+1)*Math.pow(rnd(),1/kk);const d=kk-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{const u1=rnd(),u2=rnd();x=Math.sqrt(-2*Math.log(u1+1e-12))*Math.cos(2*Math.PI*u2);v=1+c*x}while(v<=0);v=v*v*v;const u=rnd();if(u<1-.0331*x*x*x*x||Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v}};return g(k)*th}
+async function lfRunSim(){lfMsg('');const L=lfState(),gates=lfGatesOnPlan(),zs=S.objs.filter(o=>isZone(o)&&layerVisible(o));
+ if(!zs.length){lfMsg('Draw the lobby zones first.');return null}if(!gates.some(g=>LF_DEF[g.kind].stage===2)&&!gates.length){lfMsg('Place gates with the Equip tool first.');return null}
+ const t0=performance.now(),cs=mPx(.4),polys=zs.map(o=>pts(o)),bbs=polys.map(ssBBox);
+ let X0=Infinity,Y0=Infinity,X1=-Infinity,Y1=-Infinity;bbs.forEach(b=>{X0=Math.min(X0,b.x0);Y0=Math.min(Y0,b.y0);X1=Math.max(X1,b.x1);Y1=Math.max(Y1,b.y1)});
+ const cols=Math.ceil((X1-X0)/cs),rows=Math.ceil((Y1-Y0)/cs);if(cols*rows>400000){lfMsg('Plan too large for the 0.4 m simulation grid (limit 400k cells).');return null}
+ const fl=new Int32Array(cols*rows).fill(-1),cx=[],cy=[];
+ for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const x=X0+(gx+.5)*cs,y=Y0+(gy+.5)*cs;for(let i=0;i<polys.length;i++){const b=bbs[i];if(x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1&&inPoly({x,y},polys[i])){fl[gy*cols+gx]=cx.length;cx.push(x);cy.push(y);break}}}
+ const n=cx.length;if(n<4){lfMsg('Not enough floor area.');return null}
+ const W=ssWallSolids().map(s=>[s.a.x,s.a.y,s.b.x,s.b.y]),IX=W.length?ssSegIndex(W,mPx(1)):null;
+ const cellAt=(x,y)=>{const gx=Math.floor((x-X0)/cs),gy=Math.floor((y-Y0)/cs);if(gx<0||gy<0||gx>=cols||gy>=rows)return-1;return fl[gy*cols+gx]};
+ const near=(x,y)=>{let c=cellAt(x,y);if(c>=0)return c;let bd=Infinity;for(let i=0;i<n;i++){const d=(cx[i]-x)**2+(cy[i]-y)**2;if(d<bd){bd=d;c=i}}return c};
+ // 8-neighbour graph; an edge is cut if it crosses a wall (doors are gaps in the walls)
+ const nbr=Array.from({length:n},()=>[]),STEP=[[1,0],[0,1],[1,1],[1,-1]];
+ for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const a=fl[gy*cols+gx];if(a<0)continue;for(const [dx,dy] of STEP){const nx=gx+dx,ny=gy+dy;if(nx<0||ny<0||nx>=cols||ny>=rows)continue;const b=fl[ny*cols+nx];if(b<0)continue;
+  if(dx&&dy&&(fl[gy*cols+nx]<0||fl[ny*cols+gx]<0))continue;if(IX&&IX.hit(cx[a],cy[a],cx[b],cy[b]))continue;const w=dx&&dy?Math.SQRT2:1;nbr[a].push(b,w);nbr[b].push(a,w)}}
+ const dijk=srcs=>{const d=new Float64Array(n).fill(Infinity),hp=[];const push=(x,v)=>{hp.push([x,v]);let i=hp.length-1;while(i>0){const q=(i-1)>>1;if(hp[q][0]<=hp[i][0])break;[hp[q],hp[i]]=[hp[i],hp[q]];i=q}};
+  const pop=()=>{const t=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===i)break;[hp[m],hp[i]]=[hp[i],hp[m]];i=m}}return t};
+  srcs.forEach(s=>{d[s]=0;push(0,s)});while(hp.length){const [x,v]=pop();if(x>d[v])continue;const N=nbr[v];for(let e=0;e<N.length;e+=2){const w=N[e],nd=x+N[e+1]*cs;if(nd<d[w]){d[w]=nd;push(nd,w)}}}return d};
+ // entrance points
+ let spawns=[];if(L.spawn)spawns=[L.spawn];else{try{const G=ssBuildGraph(true);spawns=G.ext.map(e=>{const d=e.door,a=d.ang||0,nx=-Math.sin(a),ny=Math.cos(a),off=mPx(.6);const p1={x:d.x+nx*off,y:d.y+ny*off},p2={x:d.x-nx*off,y:d.y-ny*off};return cellAt(p1.x,p1.y)>=0?p1:p2})}catch(e){}}
+ if(!spawns.length){lfMsg('No entrance found: add an exterior door (a door with a zone on one side only) or pick a point.');return null}
+ const spC=spawns.map(p=>near(p.x,p.y)),dSpawn=dijk(spC);
+ // lanes
+ const lanes=gates.map((o,i)=>{const c=near(o.x,o.y),d=LF_DEF[o.kind];return{o,i,k:o.kind,stage:d.stage,cell:c,dist:dijk([c]),svc:lfSvc(o.kind),cv:L.cv[o.kind],q:[],busy:0,cur:-1,assigned:0,served:0,maxQ:0,slots:null}}).filter(l=>isFinite(dSpawn[l.cell]));
+ if(!lanes.length){lfMsg('The gates cannot be reached from the entrance (walls in the way?).');return null}
+ const has1=lanes.some(l=>l.stage===1),stages=has1?[1,2]:[2];if(!lanes.some(l=>l.stage===2))stages.pop();
+ // queue slots: lanes of a stage share one walking path back toward where people come from (from
+ // the middle of the gate group); each lane queues on its own line, offset sideways by the same
+ // distance its gate sits from the middle, so neighbouring lanes form parallel lines.
+ const st1=lanes.filter(l=>l.stage===1),from2=has1&&st1.length?dijk(st1.map(l=>l.cell)):dSpawn;
+ const pathFrom=(c,df)=>{const P=[];let guard=0;while(df[c]>0&&guard++<5000){const N=nbr[c];let b=-1,bd=df[c];for(let e=0;e<N.length;e+=2)if(df[N[e]]<bd){bd=df[N[e]];b=N[e]}if(b<0)break;c=b;P.push({x:cx[c],y:cy[c]})}return P};
+ [1,2].forEach(st=>{const G=lanes.filter(l=>l.stage===st);if(!G.length)return;const df=st===1?dSpawn:from2;
+  const gx=G.reduce((a,l)=>a+l.o.x,0)/G.length,gy=G.reduce((a,l)=>a+l.o.y,0)/G.length,P=[{x:gx,y:gy}].concat(pathFrom(near(gx,gy),df));
+  // arc-length samples along the shared path, with the local direction
+  const at=d=>{let acc=0;for(let j=0;j<P.length-1;j++){const a=P[j],b=P[j+1],seg=Math.hypot(b.x-a.x,b.y-a.y);if(acc+seg>=d&&seg>0){const t=(d-acc)/seg;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,dx:(b.x-a.x)/seg,dy:(b.y-a.y)/seg}}acc+=seg}return null};
+  const d0=at(mPx(.5))||{dx:-1,dy:0};const nx=-d0.dy,ny=d0.dx;
+  G.forEach(l=>{const off=(l.o.x-gx)*nx+(l.o.y-gy)*ny,sl=[];for(let i=0;i<400;i++){const p=at(mPx(.45+LF_SPACING*i));if(!p)break;let o=off,q=null;
+    for(let tr=0;tr<4;tr++){const x=p.x-p.dy*o,y=p.y+p.dx*o;if(cellAt(x,y)>=0&&!(IX&&IX.hit(p.x,p.y,x,y))){q={x,y};break}o/=2}sl.push(q||{x:p.x,y:p.y})}
+   if(!sl.length)sl.push({x:l.o.x,y:l.o.y});l.slots=sl})});
+ // arrivals: Poisson on the 12 x 5-min profile
+ const rnd=lfRng(20261208),present=L.pop*L.att/100,peak5=present*L.peak/100,arrT=[];
+ LF_PROFILE.forEach((w,i)=>{const N=peak5*w;let t=i*300;const rate=N/300;if(rate<=0)return;for(;;){t+=-Math.log(1-rnd())/rate;if(t>=(i+1)*300)break;arrT.push(t)}});
+ const A=arrT.map((t,i)=>({id:i,t,spawn:i%spC.length,x:0,y:0,c:-1,v:Math.max(.7,1.3+.2*(rnd()*2-1)*1.2),st:-1,stage:0,lane:null,qT:0,wait:[0,0],tg:0,done:0}));
+ const dt=.25,TMAX=3600+1800,FR=1;let tNext=0,ai=0,active=[];const frames=[],binC=mPx(1),bcols=Math.ceil((X1-X0)/binC),brows=Math.ceil((Y1-Y0)/binC),binNow=new Float32Array(bcols*brows),binAcc=new Float32Array(bcols*brows),binMax=new Float32Array(bcols*brows);let binN=0;
+ const ev={tgDraw:0,tgTry:0,tgStop:0,tgAlarm:0,tgUnseen:0},qNow={1:0,2:0},qPeak={1:0,2:0};let outPeak=0,spm=mPx(1);let last=performance.now();
+ const chooseLane=a=>{const st=stages[a.stage];let best=null,bc=Infinity;for(const l of lanes){if(l.stage!==st)continue;const d=l.dist[a.c];if(!isFinite(d))continue;
+   const cost=pxM(d)/a.v+(l.q.length+l.assigned+(l.busy>0?.5:0))*l.svc/1+rnd()*.5;if(cost<bc){bc=cost;best=l}}return best};
+ const startStage=a=>{const l=chooseLane(a);if(!l){a.st=4;return}a.lane=l;l.assigned++;a.st=0};
+ for(let t=0;t<TMAX;t+=dt){
+  while(ai<A.length&&A[ai].t<=t){const a=A[ai++],sc=spC[a.spawn];a.c=sc;a.x=cx[sc];a.y=cy[sc];a.stage=0;startStage(a);if(a.st===0)active.push(a)}
+  for(const l of lanes){ // service
+   if(l.busy>0){l.busy-=dt;if(l.busy<=0){l.busy=0;const a=l.cur;l.cur=-1;if(a){a.stage++;l.served++;if(a.stage<stages.length){const sl=l.slots[0];a.x=l.o.x;a.y=l.o.y;a.c=near(a.x,a.y);startStage(a)}else{a.st=4;a.done=t}}}}
+   if(!l.busy&&l.q.length){const a=l.q[0],s0=l.slots[0];if(Math.hypot(a.x-s0.x,a.y-s0.y)<mPx(.35)){l.q.shift();a.wait[l.stage-1]=t-a.qT;a.st=2;l.cur=a;let s=lfGamma(rnd,l.svc,l.cv);
+     if(l.stage===2&&rnd()<L.tg/100){ev.tgDraw++;let f=null,fd=mPx(1.6);for(const b of active){if(b===a||(b.st!==0&&b.st!==1)||stages[b.stage]!==2)continue;const d=Math.hypot(b.x-a.x,b.y-a.y);if(d<fd){fd=d;f=b}}
+      if(f){ev.tgTry++;const stop=rnd()<L.stop[l.k]/100,det=rnd()<L.det[l.k]/100;if(det)ev.tgAlarm++;
+       if(stop){ev.tgStop++;s+=LF_RESET}else{const fl_=f.lane;if(f.st===1){fl_.q.splice(fl_.q.indexOf(f),1);f.wait[1]=t-f.qT}else{fl_.assigned--;f.wait[1]=0}f.tg=1;f.stage=stages.length;f.st=4;f.done=t;if(!det)ev.tgUnseen++}}}
+     l.busy=s}}}
+  for(const a of active){if(a.st===0){const l=a.lane,dq=pxM(l.dist[a.c]);if(dq<=l.q.length*LF_SPACING+1.2){l.assigned--;a.st=1;a.qT=t;l.q.push(a);if(l.q.length>l.maxQ)l.maxQ=l.q.length}
+    else{const N=nbr[a.c];let b=-1,bd=l.dist[a.c];for(let e=0;e<N.length;e+=2)if(l.dist[N[e]]<bd){bd=l.dist[N[e]];b=N[e]}
+     if(b>=0){const tx=cx[b],ty=cy[b],dx=tx-a.x,dy=ty-a.y,D=Math.hypot(dx,dy),st=mPx(a.v*dt);if(D<=st){a.x=tx;a.y=ty;a.c=b}else{a.x+=dx/D*st;a.y+=dy/D*st}}}}
+   else if(a.st===1){const l=a.lane,i=l.q.indexOf(a);if(i>=l.slots.length){a.out=1;continue}a.out=0;const sl=l.slots[i],dx=sl.x-a.x,dy=sl.y-a.y,D=Math.hypot(dx,dy),st=mPx(Math.min(a.v,.9)*dt);if(D>1e-6){if(D<=st){a.x=sl.x;a.y=sl.y}else{a.x+=dx/D*st;a.y+=dy/D*st}}a.c=near(a.x,a.y)}
+   else if(a.st===2){const l=a.lane;a.x=l.o.x;a.y=l.o.y}}
+  active=active.filter(a=>a.st!==4);let outN=0;for(const a of active)if(a.out&&a.st===1)outN++;if(outN>outPeak)outPeak=outN;qNow[1]=0;qNow[2]=0;for(const l of lanes)qNow[l.stage]+=l.q.length;if(qNow[1]>qPeak[1])qPeak[1]=qNow[1];if(qNow[2]>qPeak[2])qPeak[2]=qNow[2];
+  if(Math.abs(t/FR-Math.round(t/FR))<1e-6){const inside=active.filter(a=>!(a.out&&a.st===1)),f=new Float32Array(inside.length*3);inside.forEach((a,i)=>{f[3*i]=a.x;f[3*i+1]=a.y;f[3*i+2]=a.st+(a.stage?10:0)});frames.push(f);
+   binNow.fill(0);inside.forEach(a=>{if(a.st===2)return;const bx=Math.floor((a.x-X0)/binC),by=Math.floor((a.y-Y0)/binC);if(bx>=0&&by>=0&&bx<bcols&&by<brows)binNow[by*bcols+bx]++});
+   for(let i=0;i<binAcc.length;i++)binAcc[i]+=binNow[i];binN++;if(binN===30){for(let i=0;i<binAcc.length;i++){const m=binAcc[i]/30;if(m>binMax[i])binMax[i]=m;binAcc[i]=0}binN=0}}
+  if(t>3600&&ai>=A.length&&!active.length&&lanes.every(l=>!l.busy))break;
+  if(performance.now()-last>40){lfProg(Math.min(1,t/3600));await ssYield();last=performance.now()}}
+ lfProg(null);
+ const q=(arr,p)=>{if(!arr.length)return 0;const s=arr.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+ const stRes=stages.map(st=>{const w=A.filter(a=>a.done&&!(st===2&&a.tg&&a.wait[1]===0)).map(a=>a.wait[st-1]);const L_=lanes.filter(l=>l.stage===st);
+  return{st,mean:w.length?w.reduce((x,y)=>x+y,0)/w.length:0,p95:q(w,.95),max:w.length?Math.max(...w):0,maxQ:qPeak[st],lanes:L_.map(l=>({k:l.k,served:l.served,maxQ:l.maxQ}))}});
+ const losCells=[];for(let by=0;by<brows;by++)for(let bx=0;bx<bcols;bx++){const m=binMax[by*bcols+bx];if(m>0)losCells.push({x:X0+bx*binC,y:Y0+by*binC,s:binC,per:pxToM2(binC*binC)/m})}
+ const worst=losCells.reduce((a,c)=>Math.min(a,c.per),Infinity),done=A.filter(a=>a.done).length,endT=frames.length*FR;
+ lfSim={frames,FR,lanes:lanes.map(l=>({x:l.o.x,y:l.o.y,k:l.k,stage:l.stage,slots:l.slots.slice(0,Math.max(4,l.maxQ+1))})),spawns,stRes,ev,n:A.length,done,losCells,worst,endT,secs:(performance.now()-t0)/1000,floor:curFloor,spill:outPeak};
+ $('lfTime').max=String(frames.length-1);$('lfTime').value=String(Math.min(frames.length-1,Math.round(1800/FR)));lfRenderSim();draw();return lfSim}
+function lfMsg(t){$('lfSimRes').innerHTML=t}
+function lfProg(f){const w=$('lfProgWrap');if(f==null){w.style.display='none';return}w.style.display='block';$('lfProg').style.width=Math.round(f*100)+'%'}
+function lfRenderSim(){const R=lfSim;if(!R)return;const f=+$('lfTime').value||0,t=f*R.FR,mm=Math.floor(t/60),ss_=Math.floor(t%60);
+ $('lfClock').innerHTML=`t = ${mm}:${String(ss_).padStart(2,'0')} · ${R.frames[f]?R.frames[f].length/3:0} people in the lobby`;
+ const row=s=>`<tr><td>${s.st===1?'Screening':'Gates'}</td><td class="n">${lfFmtT(s.mean)}</td><td class="n">${lfFmtT(s.p95)}</td><td class="n">${lfFmtT(s.max)}</td><td class="n">${s.maxQ}</td></tr>`;
+ const E=R.ev;
+ lfMsg(`${R.n} people simulated (${R.done} through) · ${R.secs.toFixed(1)} s.<table style="margin-top:4px"><tr><th>Stage</th><th class="n">Mean wait</th><th class="n">95%</th><th class="n">Max</th><th class="n" title="Most people queuing at the same moment">Peak queue</th></tr>${R.stRes.map(row).join('')}</table>`+
+  `<div style="margin-top:4px">Tailgate attempts <b>${E.tgTry}</b> (of ${E.tgDraw} chances — the rest had nobody within 1.6 m) · stopped ${E.tgStop} · alarms ${E.tgAlarm} · <b style="color:${E.tgUnseen?'#e5534b':'inherit'}">unseen ${E.tgUnseen}</b></div>`+
+  `<div>Worst crowding (30 s average, 1 m² cells): <b>${isFinite(R.worst)?R.worst.toFixed(2)+' m²/person → LOS '+lfLosOf(R.worst):'–'}</b></div>`+
+  (R.spill?`<div style="color:#e5534b">⚠ Queues reached back to the entrance — up to <b>${R.spill}</b> people had to wait outside.</div>`:'')+
+  '<div class="sub" style="margin-top:4px">The simulation usually waits a little longer than the calculator: people commit to one line instead of a single shared queue.</div>')}
+const LF_LOS_COL={A:'#2ecc71',B:'#9be15d',C:'#f1c40f',D:'#e67e22',E:'#e5534b',F:'#8e1b1b'};
+function drawLobby(g,k){const L=S.lobby;if(!$('pL'))return;
+ const onTab=$('pL').classList.contains('on');
+ if(L&&L.spawn&&onTab){g.save();g.fillStyle='#2ecc71';g.strokeStyle='#fff';g.lineWidth=2/k;g.beginPath();g.arc(L.spawn.x,L.spawn.y,7/k,0,Math.PI*2);g.fill();g.stroke();g.restore()}
+ const R=lfSim;if(!R||R.floor!==curFloor)return;g.save();
+ if($('lfShowLos').checked){g.globalAlpha=.55;R.losCells.forEach(c=>{g.fillStyle=LF_LOS_COL[lfLosOf(c.per)];g.fillRect(c.x,c.y,c.s,c.s)});g.globalAlpha=1}
+ if(onTab){g.strokeStyle='rgba(230,162,60,.5)';g.lineWidth=1/k;g.setLineDash([3/k,3/k]);R.lanes.forEach(l=>{g.beginPath();g.moveTo(l.x,l.y);l.slots.forEach(p=>g.lineTo(p.x,p.y));g.stroke()});g.setLineDash([])}
+ if($('lfShowAgents').checked){const f=R.frames[+$('lfTime').value||0];if(f){const r=Math.max(mPx(.2),3/k);for(let i=0;i<f.length;i+=3){const st=f[i+2]%10;g.fillStyle=st===0?'#4a9eda':st===1?'#e6a23c':st===2?'#2ecc71':'#999';g.beginPath();g.arc(f[i],f[i+1],r,0,Math.PI*2);g.fill()}}}
+ g.restore()}
+$('bLfRun').onclick=()=>{lfRunSim().catch(e=>{lfProg(null);lfMsg('Simulation failed: '+esc(e.message))})};
+$('lfTime').oninput=()=>{lfRenderSim();draw()};
+['lfShowAgents','lfShowLos'].forEach(id=>$(id).onchange=()=>draw());
+$('bLfPlay').onclick=()=>{if(lfPlay){cancelAnimationFrame(lfPlay);lfPlay=null;$('bLfPlay').textContent='▶';return}if(!lfSim)return;$('bLfPlay').textContent='⏸';let prev=performance.now(),acc=0;
+ const step=now=>{acc+=(now-prev)/1000*(+$('lfSpeed').value||30)/lfSim.FR;prev=now;if(acc>=1){const n=Math.floor(acc);acc-=n;const el=$('lfTime');let v=+el.value+n;if(v>=+el.max){v=+el.max;el.value=v;lfRenderSim();draw();lfPlay=null;$('bLfPlay').textContent='▶';return}el.value=v;lfRenderSim();draw()}lfPlay=requestAnimationFrame(step)};lfPlay=requestAnimationFrame(step)};
+$('bLfClear').onclick=()=>{lfSim=null;lfMsg('');$('lfClock').innerHTML='';draw()};
+$('bLfCsv').onclick=()=>{const R=lfCalc(),L=lfState(),o=[['Item','Value'].join(',')],p=(a,b)=>o.push(`"${a}","${b}"`);
+ p('Population',L.pop);p('Attendance %',L.att);p('Peak 5-min %',L.peak);p('Credential',L.cred);p('People in peak 5 min',R.peak5.toFixed(1));p('People in peak hour',R.hour.toFixed(0));
+ R.stages.forEach(s=>{const n=s.st===1?'Screening':'Gates';p(n+' lanes',s.lanes.map(l=>l.n+'x '+l.k).join(' + '));p(n+' capacity /min',(s.ss.cap*60).toFixed(1));p(n+' utilisation %',(s.ss.rho*100).toFixed(0));
+  if(s.ss.stable){p(n+' mean wait s',s.ss.Wq.toFixed(1));p(n+' 95% wait s',s.ss.W95.toFixed(1))}p(n+' peak queue (people)',Math.ceil(s.qMax));p(n+' lanes needed',s.need??'>80')});
+ if(R.tg){p('Tailgate attempts / peak hour',R.tg.attH.toFixed(1));p('Alarms / peak hour',R.tg.alarmH.toFixed(1));p('Unseen unauthorised entries / day',R.tg.unseenDay.toFixed(2))}
+ if(lfSim){lfSim.stRes.forEach(s=>{const n='Sim '+(s.st===1?'screening':'gates');p(n+' mean wait s',s.mean.toFixed(1));p(n+' 95% wait s',s.p95.toFixed(1));p(n+' peak queue',s.maxQ)});
+  p('Sim tailgate attempts',lfSim.ev.tgTry);p('Sim unseen tailgates',lfSim.ev.tgUnseen);p('Sim worst crowding m2/person',isFinite(lfSim.worst)?lfSim.worst.toFixed(2):'')}
+ dl('lobby_flow.csv',URL.createObjectURL(new Blob([o.join('\n')],{type:'text/csv'})))};
 
 // ========================================================================
 // V15.1: Plan assistant (Advanced) -- trace the plan image with plain image processing (no AI),
