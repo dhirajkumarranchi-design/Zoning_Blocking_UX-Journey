@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.6</title>
+<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.7</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -63,6 +63,7 @@ body.navFloat{--navw:0px!important}body.sideFloat{--sidew:0px!important}
 #tourPick{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:61}
 .tourItem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px}
 .tourItem span{font-size:12px;color:var(--mut)}
+#phoneNote{position:fixed;left:8px;right:8px;top:8px;display:none;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--acc);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:57;font-size:22px}
 #asBanner{position:fixed;left:50%;top:96px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--acc);border-radius:10px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:56;font-size:13px}
 #tourHint{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:55;font-size:13px}
 /* V16.1: a floating pane hides its splitter (it has no docked column to resize), and the
@@ -307,6 +308,10 @@ footer .fHint{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 footer .fHintTouch{display:none}
 @media (hover:none) and (pointer:coarse){footer .fHintMouse{display:none}footer .fHintTouch{display:inline}}
 @media (max-width:1100px){footer{gap:10px}footer #fSel{display:none}}
+/* V16.7: privacy line in the status bar -- full sentence on wide screens, short label otherwise */
+#fPriv{color:#7fd3a0;cursor:pointer;flex:0 0 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}#fPriv:hover{text-decoration:underline}
+#fPriv .pvLong{display:none}
+@media (min-width:1700px){#fPriv{flex:0 1 auto}#fPriv .pvLong{display:inline}#fPriv .pvShort{display:none}footer .fHint{display:none!important}}
 /* modal */
 #modal,#vmodal,#scaleSetupModal,#settingsModal,#dayModal,#lightModal,#floorNameModal,#exportModal,#furnSchedModal,#cadModal,#libModal,#wallifyScopeModal,#cloudModal,#ssJModal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:60} /* above the floating HUD (46) and Plan assistant (47) */
 /* Furniture library is a floating PALETTE, not a blocking modal -- it has to stay open and the
@@ -404,7 +409,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.6</i></div>
+ <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.7</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -1018,7 +1023,7 @@ input[type=date],input[type=time]{color-scheme:dark}
   <div class="foot" id="ctot"></div>
  </div>
 </aside>
-<footer><span id="fSave" style="color:var(--acc2txt)"></span><span id="fScale"></span><span id="fCur"></span><span id="fZoom"></span><span id="fSel"></span>
+<footer><span id="fPriv" role="button" tabindex="0" title="Your work is saved only in this browser on your computer. It never leaves your device unless you use a Cloud account, an AI feature or the address lookup. Click for details."><span class="pvLong">🔒 Your work is saved only in this browser on your computer. It never leaves your device unless you use a Cloud account, an AI feature or the address lookup.</span><span class="pvShort">🔒 Stays in your browser</span></span><span id="fSave" style="color:var(--acc2txt)"></span><span id="fScale"></span><span id="fCur"></span><span id="fZoom"></span><span id="fSel"></span>
  <span style="display:flex;align-items:center;gap:5px"><label for="cmdLine" style="opacity:.75">Command:</label><input id="cmdLine" title="AutoCAD-style command line — type a tool or action name/abbreviation (MOVE, M, ROTATE, RO, RECTANG, REC, LINE, ERASE, COPY, ARRAY, UNDO…) and press Enter. Esc clears it. This never collides with the single-key shortcuts below, which only fire outside text boxes." placeholder="type a command, Enter to run" style="width:190px;background:#161616;color:#eee;border:1px solid #444;border-radius:3px;padding:2px 7px;font-size:11.5px"></span>
  <span style="flex:1 1 0;min-width:0"></span><span class="fHint fHintTouch" title="Touch gestures">Pinch to zoom · two-finger drag to pan · long-press for the menu · double-tap to finish a shape or rename a zone</span><span class="fHint fHintMouse" title="Wheel zoom · Space-drag pan · Shift-click / box multi-select · Shift = 90° · Rotate (O): 10° steps, Shift 90°, Ctrl/Cmd+Shift 45° · Ctrl+A/C/V · Ctrl+Shift+D duplicate · Ctrl+D Daylight · Del · Command line ← AutoCAD-style (type MOVE, RO, REC, LINE, ERASE…)">Wheel zoom · Space-drag pan · Shift-click / box multi-select · Shift = 90° · Rotate (O): 10° steps, Shift 90°, Ctrl/Cmd+Shift 45° · Ctrl+A/C/V · Ctrl+Shift+D duplicate · Ctrl+D Daylight · Del · Command line ← AutoCAD-style (type MOVE, RO, REC, LINE, ERASE…)</span></footer>
 
@@ -1393,6 +1398,7 @@ input[type=date],input[type=time]{color-scheme:dark}
  <div class="mb"><div class="sub" style="margin-bottom:10px">Each tour points at the real controls. Leave any time with <b>Esc</b>.</div><div id="tourList"></div></div>
  <div class="mf"><button id="tourPickClose">Close</button></div>
 </div></div>
+<div id="phoneNote"><span>📱 Zoning Studio is built for a laptop or tablet. On a phone everything is shown smaller — pinch to zoom. For drawing, a bigger screen works best.</span><button class="pri" id="phoneNoteOk">OK</button></div>
 <div id="asBanner"><span>💾 Unsaved work from <b id="asWhen"></b> was found in this browser.</span><button class="pri" id="asRestore">Restore it</button><button id="asDiscard">Discard</button></div>
 <div id="tourHint"><span>👋 New here? Take a 2-minute tour of the screen.</span><button class="pri" id="tourHintGo">Start tour</button><button id="tourHintNo">No thanks</button></div>
 <div id="docView">
@@ -1400,6 +1406,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 
  <section class="docHero">
   <h1>Zoning <span>Studio</span> <i class="betaTag">BETA</i></h1>
+  <p class="docLead" style="color:#7fd3a0">🔒 Your work is saved only in this browser on your computer. It never leaves your device unless you use a Cloud account, an AI feature or the address lookup.</p>
   <p class="docLead">A fast, scale-accurate 2D floor-plan &amp; space-programming tool that also lets you walk your plan in 3D — zones, walls, doors, windows, stairs, furniture and dimensions, all in one browser tab, no install, no CAD license.</p>
  </section>
 
@@ -1446,6 +1453,7 @@ input[type=date],input[type=time]{color-scheme:dark}
  <section class="docCard" id="docNew">
   <h2>What's new</h2>
   <ul>
+   <li><b>v16.7</b> — Privacy line in the status bar: “Your work is saved only in this browser on your computer. It never leaves your device unless you use a Cloud account, an AI feature or the address lookup.” Click it for the Privacy &amp; data section. New <i>Devices &amp; browsers</i> section; a one-time note on phones that the app is built for a laptop or tablet.</li>
    <li><b>v16.6</b> — Guided tours renamed and extended: tour 1 is now <i>Get to know Zoning Studio</i> and covers saving, autosave, settings and API keys; new tour <b>5 · Space syntax</b>. The saved project file is now <code>zoning_studio_project.json</code>; browser storage keys use the Zoning Studio prefix (old values are copied across automatically). Fixed: the zone table in the Syntax tab was squeezed to zero height and did not show.</li>
    <li><b>v16.5</b> — <b>Privacy &amp; safety</b>: autosave in your browser with restore after a crash or reload, a warning before you close with unsaved work, API keys kept for the session only unless you tick <i>Remember keys</i>, and integrity checks on every outside code library. New <i>Privacy &amp; data</i> section below.</li>
    <li><b>v16.4</b> — The app is now called <b>Zoning Studio</b> (was Design Studio). The name is updated everywhere: header, documentation, guided tours, exported sheets, invites and cloud emails.</li>
@@ -1558,6 +1566,16 @@ input[type=date],input[type=time]{color-scheme:dark}
   <h3>Code from outside</h3>
   <p>Some readers load on demand from public CDNs: the PDF reader, the Supabase client and the OCR reader carry <b>integrity hashes</b>, so the browser refuses a file that has been changed. The DWG reader and the OCR worker load from pinned versions on jsDelivr but cannot carry a hash.</p>
   <p class="docMut">Working on confidential client plans? Check your organisation's policy before using Cloud or the AI features — both send the plan to a third party. Without them, nothing leaves your computer.</p>
+ </section>
+
+ <section class="docCard" id="docDevices">
+  <h2>Devices &amp; browsers</h2>
+  <ul>
+   <li><b>Laptop / desktop</b>: tested in Chrome. Edge works the same way (same engine). Firefox and Safari use only standard features the app checks for; the zip reader falls back to a built-in decoder on older Safari.</li>
+   <li><b>Tablet (iPad, Android)</b>: the full layout fits, landscape is best. Touch: pinch to zoom, two-finger drag to pan, long-press for the menu, double-tap to finish a shape.</li>
+   <li><b>Phone</b>: the full desktop layout is shown smaller — pinch to zoom. Fine for viewing and checking results; for drawing, use a bigger screen.</li>
+   <li><b>Safari notes</b>: on iPhone/iPad Safari does not show the "unsaved changes" warning when you close a tab — autosave still runs whenever you switch away. Safari may also clear a site's stored data (autosave, settings) if you have not opened it for 7 days, so keep a saved file.</li>
+  </ul>
  </section>
  <section class="docCard" id="docTours">
   <h2>Guided tours</h2>
@@ -7656,8 +7674,8 @@ const TOURS=[
  {sel:'#bSave',before:tMenu,title:'Save your work',body:'<b>💾 Save</b> downloads <code>zoning_studio_project.json</code> — the copy you keep, share or archive. <b>📂 Open</b> loads it back.'},
  {sel:()=>{const f=$('fSave');return tVisible(f)?f:document.querySelector('footer')},title:'Autosave',body:'As you work, Zoning Studio keeps a copy <b>in this browser</b> a couple of seconds after each change (status bar: <i>✔ Autosaved</i>). After a crash or reload you are offered <b>Restore it</b>. If you close the tab with work not saved to a file or Cloud, the browser warns you first.'},
  {sel:'#setRemember',before:()=>{toggleHamMenu(false);openSettingsModal()},hl:el=>el.closest('label'),title:'Settings and API keys',body:'<b>☰ → ⚙ Settings</b> holds the optional AI and Google Maps keys. They are kept only until you close the tab, unless you tick <b>Remember keys on this device</b> — don\'t tick it on a shared computer.'},
- {sel:'footer',before:()=>{if($('settingsModal').style.display==='flex')closeSettingsModal()},title:'Status bar',body:'Autosave status (your work is kept in this browser as you go — still use <b>💾 Save</b> for a file), scale, cursor position, zoom, selection, and a command line: type <kbd>REC</kbd>, <kbd>LINE</kbd> … and press Enter, like AutoCAD.'},
- {title:'That is the tour',body:'Your work stays in your browser unless you use Cloud or an AI feature — see <b>Privacy &amp; data</b> in the <b>1. Documentation</b> tab. Next, take <b>2 · Your first floor plan</b>. All tours are in <b>☰ → 🎓 Guided tours</b>.'}]},
+ {sel:'footer',before:()=>{if($('settingsModal').style.display==='flex')closeSettingsModal()},title:'Status bar',body:'On the left, the 🔒 privacy line — click it for details. Then autosave status (your work is kept in this browser as you go — still use <b>💾 Save</b> for a file), scale, cursor position, zoom, selection, and a command line: type <kbd>REC</kbd>, <kbd>LINE</kbd> … and press Enter, like AutoCAD.'},
+ {title:'That is the tour',body:'🔒 Your work is saved only in this browser on your computer. It never leaves your device unless you use a Cloud account, an AI feature or the address lookup. Details: <b>Privacy &amp; data</b> in the <b>1. Documentation</b> tab. Next, take <b>2 · Your first floor plan</b>. All tours are in <b>☰ → 🎓 Guided tours</b>.'}]},
 {id:'plan',title:'2 · Your first floor plan',sub:'Upload, scale, north, units, first zone, naming, circulation',steps:[
  {title:'Your first floor plan',body:'You will load a plan, give it a real scale, set north and units, draw and name a room, and set its circulation. Steps marked <b>Try it</b> wait for you — or press Next.'},
  {sel:'#bPlan',title:'1. Upload a floor plan',body:'Click <b>📂 Floor plan</b> and pick an image or PDF of your plan (DXF/DWG also work and come in at true scale). No plan? Skip — you can draw on a blank canvas.',wait:()=>!!S.plan,tryIt:true},
@@ -7791,6 +7809,11 @@ function asMarkSaved(){asUnsaved=false;asStatus()}
 (function(){const p0=push,u0=undo,r0=redo;push=function(){p0.apply(this,arguments);asMark()};undo=function(){u0.apply(this,arguments);asMark()};redo=function(){r0.apply(this,arguments);asMark()};
  const l0=loadProjectObj;loadProjectObj=function(){const r=l0.apply(this,arguments);asUnsaved=false;setTimeout(()=>{asSaveNow().then(()=>{asUnsaved=false;asStatus()})},300);return r}})();
 $('bSave').addEventListener('click',()=>setTimeout(asMarkSaved,0));
+// V16.7: one-time note on phones (small touch screens) -- the layout is desktop/tablet-first
+(function(){let seen=null;try{seen=localStorage.getItem('zsPhoneNote')}catch(e){}const small=Math.min(screen.width,screen.height)<600&&matchMedia('(pointer:coarse)').matches;
+ if(small&&!seen)$('phoneNote').style.display='flex';$('phoneNoteOk').onclick=()=>{$('phoneNote').style.display='none';try{localStorage.setItem('zsPhoneNote','1')}catch(e){}}})();
+// V16.7: status-bar privacy line opens the Privacy & data section
+(function(){const go=()=>{if(typeof showTopTab==='function')showTopTab('doc');setTimeout(()=>{const d=$('docPrivacy');if(d)d.scrollIntoView({block:'start'})},60)};$('fPriv').onclick=go;$('fPriv').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})();
 $('bUndo').onclick=()=>undo();$('bRedo').onclick=()=>redo();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&asTimer)asSaveNow()});
 window.addEventListener('beforeunload',e=>{if(asTimer)asSaveNow();
