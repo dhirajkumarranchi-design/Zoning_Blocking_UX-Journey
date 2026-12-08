@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.7</title>
+<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.8</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -50,6 +50,19 @@ body.navOff #splitNav{display:none}
 body.sideOff #splitSide{display:none}
 #bCollapseNav,#bCollapseSide{font-size:11px;padding:2px 6px}
 body.navFloat{--navw:0px!important}body.sideFloat{--sidew:0px!important}
+/* V16.8: interface size. --ui scales the whole interface (not the drawing) on big or high-resolution
+   screens. Panels use CSS zoom (their docked width/height is multiplied by --ui in the grid);
+   pop-ups placed by code at screen points use transform:scale so their position is unchanged. */
+body{--ui:1}
+#toolView{grid-template-rows:calc(52px*var(--ui)) calc(34px*var(--ui)) 1fr calc(28px*var(--ui));grid-template-columns:calc(var(--navw)*var(--ui)) 1fr calc(var(--sidew)*var(--ui))}
+header,#floorbar,nav,aside,footer,.mdl,.docWrap,#consolePanel,#paPanel,#view3dBar,#gizmoDock,#axisGizmo2D,#metricsPanel,#bShowMetrics,#furnLibModal,#tourCard,#empty{zoom:var(--ui)}
+#zonePop,#combinePop,#scalePop,#multiSelBar,#zoneRenameBox,#ctxMenu,#live,#hudGearMenu,#bellMenu{transform:scale(var(--ui));transform-origin:0 0}
+#segbar,#alignbar{transform:translateX(-50%) scale(var(--ui));transform-origin:50% 0}
+#toast,#tourHint{transform:translateX(-50%) scale(var(--ui));transform-origin:50% 100%}
+#asBanner{transform:translateX(-50%) scale(var(--ui));transform-origin:50% 0}
+#splitNav{left:calc(var(--navw)*var(--ui))}.splitter{top:calc(86px*var(--ui));bottom:calc(28px*var(--ui))}
+.mdl{max-height:calc(90vh / var(--ui))}
+.hamRow{display:flex;align-items:center;gap:4px;padding:5px 8px;font-size:12.5px}.hamRow button{display:inline-block;width:auto;padding:3px 9px;border:1px solid var(--border2)}.hamRow #uiVal{min-width:74px;text-align:center;color:var(--acc2txt)}#splitSide{left:calc(100% - var(--sidew)*var(--ui))}
 /* V16.3 guided tours */
 #tourOv{display:none;position:fixed;inset:0;z-index:90;pointer-events:none}
 #tourSpot{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.5),0 0 0 3px var(--acc);transition:all .2s ease;pointer-events:none}
@@ -409,7 +422,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.7</i></div>
+ <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.8</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -443,6 +456,7 @@ input[type=date],input[type=time]{color-scheme:dark}
    <button id="hmLighting">🔆 Natural lighting analysis (envelope)</button>
    <div class="hamSep"></div>
    <div class="hamSec">View</div>
+   <div class="hamRow" title="Make buttons, text and panels bigger or smaller (Ctrl+Alt+= / Ctrl+Alt+- / Ctrl+Alt+0). The drawing is not affected.">🔍 Interface size <span style="flex:1"></span><button id="uiMinus" title="Smaller">−</button><span id="uiVal"></span><button id="uiPlus" title="Bigger">+</button><button id="uiAuto" title="Fit to this screen">Auto</button></div>
    <button id="hmConsole">🖥 Show console (app log &amp; feedback)</button>
    <div class="hamSep"></div>
    <div class="hamSec">Help</div>
@@ -1453,6 +1467,7 @@ input[type=date],input[type=time]{color-scheme:dark}
  <section class="docCard" id="docNew">
   <h2>What's new</h2>
   <ul>
+   <li><b>v16.8</b> — <b>Interface size</b> for big and high-resolution screens: automatic sizing (1920 × 1080 = 100%, 2560 × 1440 ≈ 135%, 4K up to 175%), manual − / + / Auto in ☰ → View or Ctrl+Alt+= / - / 0; plan labels grow too; sharp drawing on Retina / 4K screens.</li>
    <li><b>v16.7</b> — Privacy line in the status bar: “Your work is saved only in this browser on your computer. It never leaves your device unless you use a Cloud account, an AI feature or the address lookup.” Click it for the Privacy &amp; data section. New <i>Devices &amp; browsers</i> section; a one-time note on phones that the app is built for a laptop or tablet.</li>
    <li><b>v16.6</b> — Guided tours renamed and extended: tour 1 is now <i>Get to know Zoning Studio</i> and covers saving, autosave, settings and API keys; new tour <b>5 · Space syntax</b>. The saved project file is now <code>zoning_studio_project.json</code>; browser storage keys use the Zoning Studio prefix (old values are copied across automatically). Fixed: the zone table in the Syntax tab was squeezed to zero height and did not show.</li>
    <li><b>v16.5</b> — <b>Privacy &amp; safety</b>: autosave in your browser with restore after a crash or reload, a warning before you close with unsaved work, API keys kept for the session only unless you tick <i>Remember keys</i>, and integrity checks on every outside code library. New <i>Privacy &amp; data</i> section below.</li>
@@ -1475,6 +1490,12 @@ input[type=date],input[type=time]{color-scheme:dark}
    <div class="docTile"><b>Canvas</b><span>Your plan. North arrow, scale bar, axis gizmo and the 2D/3D switch float over it; each has a ⚙ for position lock and size.</span></div>
    <div class="docTile"><b>Status bar</b><span>Scale, zoom, an AutoCAD-style command line, and a hint for the active tool.</span></div>
   </div>
+  <h3>Interface size (big and high-resolution screens)</h3>
+  <ul>
+   <li>Zoning Studio sizes itself to your screen: 100% on a 1920 × 1080 screen, about 135% on a 2560 × 1440 monitor, up to 175% on 4K (at 100% Windows/macOS scaling). Buttons, text, panels and the labels drawn on the plan all grow; the drawing and its scale do not change.</li>
+   <li>Change it in <b>☰ → View → 🔍 Interface size</b> (<b>−</b> / <b>+</b> / <b>Auto</b>) or with <kbd>Ctrl+Alt+=</kbd>, <kbd>Ctrl+Alt+-</kbd>, <kbd>Ctrl+Alt+0</kbd> (Auto). Your choice is remembered in this browser.</li>
+   <li>On high-density (Retina / 4K scaled) screens the plan is drawn at full resolution, so lines and text stay sharp.</li>
+  </ul>
   <h3>Panels</h3>
   <ul>
    <li>Drag the edge between a panel and the canvas to make the panel wider or narrower.</li>
@@ -1943,7 +1964,7 @@ function furnItemObjs(it,cx,cy){if(!it.parts)return[furniturePieceObj(it,cx,cy)]
 // offset so a multi-select doesn't stack every piece exactly on top of the last one. Selects
 // everything just placed so it can be dragged into position right away.
 function placeFurniturePiece(it,offsetIdx){
- const cx=(cv.width/2-view.x)/view.k,cy=(cv.height/2-view.y)/view.k,off=offsetIdx*mPx(.3);
+ const cx=(cvW/2-view.x)/view.k,cy=(cvH/2-view.y)/view.k,off=offsetIdx*mPx(.3);
  return furnItemObjs(it,cx+off,cy+off)}
 // Manual drag-and-drop (mirrors the app's own mousedown/move/up drag convention elsewhere in
 // this file rather than the native HTML5 DnD API, which this codebase doesn't use anywhere and
@@ -1985,7 +2006,7 @@ function renderLibrary(){
  list.querySelectorAll('.libColor').forEach(inp=>{inp.onclick=e=>e.stopPropagation();inp.onchange=()=>{libAllItems(libActiveTab)[+inp.dataset.i].color=inp.value}})}
 function openLibrary(){renderLibrary();$('libModal').style.display='flex'}
 function closeLibrary(){$('libModal').style.display='none'}
-const SF=10.7639,$=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),cv3d=$('cv3d'),ctx3d=cv3d.getContext('2d'),cv3dGizmo=$('cv3dGizmo'),ctx3dGizmo=cv3dGizmo.getContext('2d');
+const SF=10.7639,$=id=>document.getElementById(id),cv=$('c'),ctx=(()=>{const c=cv.getContext('2d'),st=c.setTransform.bind(c);c.setTransform=function(a,b,cc,d,e,f){if(typeof a==='object')return st(a);const D=window.DPR||1;return st(a*D,b*D,cc*D,d*D,e*D,f*D)};return c})(),cv3d=$('cv3d'),ctx3d=cv3d.getContext('2d'),cv3dGizmo=$('cv3dGizmo'),ctx3dGizmo=cv3dGizmo.getContext('2d');
 cv3dGizmo.width=96;cv3dGizmo.height=96; // fixed-size nav gizmo, independent of #cvw's size
 let img=new Image(),S={objs:[],scale:24,verified:false,prog:[],flows:[],bound:null,plan:null,circColor:'#ffe9a8',customMetrics:[],gridLines:[],columns:[]},unit=(function(){try{const v=localStorage.getItem('zoningUnit');return(v==='SF'||v==='m²')?v:'m²'}catch(e){return'm²'}})(),tool='rect',sels=[],draft=null,view={x:0,y:0,k:1},hist=[],fut=[],space=false,drag=null,mouse={x:0,y:0},clip=null,polyMode='line',ngonSides=6,wallChainPts=null,dimChainPts=null,typedLen='',typedRot='',chainAimPt=null,_uid=1,scaleSqMM=1000,scaleSqLabel='1 m × 1 m',northPos={x:40,y:56},scaleBarPos=null,gcSel=[];
 // Task #126: every floating HUD overlay (north arrow, axis/gimbal, 2D/3D switch, scale bar)
@@ -2050,9 +2071,13 @@ function push(){hist.push(snap());if(hist.length>150)hist.shift();fut=[];if(type
 function restore(j){const p=S.plan;S=JSON.parse(j);if(!S.gridLines)S.gridLines=[];if(!S.columns)S.columns=[];if(S.plan!==p)setPlan(S.plan,false);sels=[];gcSel=[];sync()}
 function undo(){if(hist.length){fut.push(snap());restore(hist.pop())}}
 function redo(){if(fut.length){hist.push(snap());restore(fut.pop())}}
-function fit(){if(!(img.width>0)){fitAll();return}const k=Math.min(cv.width/img.width,cv.height/img.height)*.95;view={k,x:(cv.width-img.width*k)/2,y:(cv.height-img.height*k)/2};draw()}
+function fit(){if(!(img.width>0)){fitAll();return}const k=Math.min(cvW/img.width,cvH/img.height)*.95;view={k,x:(cvW-img.width*k)/2,y:(cvH-img.height*k)/2};draw()}
 let snapHighlight=null;
-function resize(){cv.width=$('cvw').clientWidth;cv.height=$('cvw').clientHeight;
+// V16.8: sharp canvas on high-density screens -- the backing store is cssSize x devicePixelRatio,
+// every ctx.setTransform is pre-multiplied by DPR (see the patch below), and all layout maths use
+// cvW / cvH (CSS pixels), so nothing else needs to know about DPR.
+var cvW=0,cvH=0,DPR=1;
+function resize(){DPR=Math.max(1,Math.min(3,window.devicePixelRatio||1));cvW=$('cvw').clientWidth;cvH=$('cvw').clientHeight;cv.width=Math.round(cvW*DPR);cv.height=Math.round(cvH*DPR);cv.style.width=cvW+'px';cv.style.height=cvH+'px';
  cv3d.width=$('cvw').clientWidth;cv3d.height=$('cvw').clientHeight;
  if(typeof positionHudDefaults==='function')positionHudDefaults();draw()}
 function setPlan(src,refit=true){img=new Image();if(!src){draw();return}img.onload=()=>{if(refit)fit();else draw()};img.src=src}
@@ -3186,7 +3211,7 @@ function scaleBarRect(){ // screen-space bar computed from the SAME scale used f
  // Task #126: whole bar scales by hud.scalebar.scale (default 1), position-lockable.
  const sc=hud.scalebar.scale||1;
  const target=120/view.k,m=pxM(target),steps=[.5,1,2,5,10,20,50,100];const L=steps.reduce((a,s)=>s<=m?s:a,1),px=mPx(L)*view.k*sc;
- const w=px+56*sc,h=34*sc,defX=cv.width-w-18,defY=cv.height-h-18;
+ const w=px+56*sc,h=34*sc,defX=cvW-w-18,defY=cvH-h-18;
  const x=scaleBarPos?scaleBarPos.x:defX,y=scaleBarPos?scaleBarPos.y:defY;
  return{x,y,w,h,L,px,sc}}
 function scaleBar(){const r=scaleBarRect();ctx.setTransform(1,0,0,1,0,0);ctx.save();
@@ -3201,7 +3226,7 @@ function scaleBar(){const r=scaleBarRect();ctx.setTransform(1,0,0,1,0,0);ctx.sav
  ctx.restore()}
 function legendData(){const G={};S.objs.filter(isZone).forEach(o=>{const k=o.cat||'Other';if(!G[k])G[k]={fill:o.fill,stroke:o.stroke,n:0};G[k].n++});return Object.keys(G).sort().map(k=>({cat:k,...G[k]}))}
 function drawLegend(g){const rows=legendData();if(!rows.length)return;
- g.setTransform(1,0,0,1,0,0);const sw=14,rh=20,pad=10,w=190,h=pad*2+rows.length*rh+22;const x=cv.width-w-16,y=16;
+ g.setTransform(1,0,0,1,0,0);const sw=14,rh=20,pad=10,w=190,h=pad*2+rows.length*rh+22;const x=cvW-w-16,y=16;
  g.fillStyle='rgba(255,255,255,.92)';g.fillRect(x,y,w,h);g.strokeStyle='#ccc';g.lineWidth=1;g.strokeRect(x,y,w,h);
  g.fillStyle='#222';g.font='600 12px Segoe UI';g.fillText('Legend',x+pad,y+16);
  rows.forEach((r,i)=>{const ry=y+28+i*rh;g.fillStyle=r.fill;g.fillRect(x+pad,ry-sw+4,sw,sw);g.strokeStyle=r.stroke;g.lineWidth=1.2;g.strokeRect(x+pad,ry-sw+4,sw,sw);
@@ -3215,7 +3240,7 @@ function usfStats(){const z=S.objs.filter(isZone),usable=z.filter(o=>!o.cordon).
 function drawUSFOverlay(g){const st=usfStats();g.setTransform(1,0,0,1,0,0);
  const legendRows=legendData().length,legendH=($('iLegend').checked&&legendRows)?(10*2+legendRows*20+22+10):0;
  const w=210,lines=[`Gross: ${fmt(st.gross)} ${unit}`,`Usable (USF/USM): ${fmt(st.usable)} ${unit}`,`Core/MEP: ${fmt(st.core)} ${unit}`,st.eff!=null?`Efficiency: ${st.eff.toFixed(1)}%`:'Efficiency: —'];
- const h=10*2+18+lines.length*16;const x=cv.width-w-16,y=16+legendH;
+ const h=10*2+18+lines.length*16;const x=cvW-w-16,y=16+legendH;
  g.fillStyle='rgba(255,255,255,.92)';g.fillRect(x,y,w,h);g.strokeStyle='#ccc';g.lineWidth=1;g.strokeRect(x,y,w,h);
  g.fillStyle='#222';g.font='600 12px Segoe UI';g.fillText('Overall USF/USM',x+10,y+16);
  g.font='11px Segoe UI';lines.forEach((t,i)=>g.fillText(t,x+10,y+16+18+i*16))}
@@ -3425,13 +3450,14 @@ function drawSunCompass(g){const info=sunInfo();if(!info)return;
  g.fillStyle=info.alt>0?'#f5a623':'#9aa0a6';g.beginPath();g.arc(0,-r*0.65,5,0,Math.PI*2);g.fill();
  g.restore();g.fillStyle='#222';g.font='600 10px Segoe UI';g.textAlign='center';g.fillText((info.alt>0?'☀ ':'— ')+info.alt.toFixed(0)+'°',cx,cy+r+18);g.textAlign='left'}
 function draw(){if(mode3D){const b=$('multiSelBar');if(b)b.classList.remove('show');draw3D();return}
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#303030';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#303030';ctx.fillRect(0,0,cvW,cvH);
  ctx.setTransform(view.k,0,0,view.k,view.x,view.y);
  if(img.complete&&img.width){ctx.fillStyle='#fff';ctx.fillRect(0,0,img.width,img.height);if($('iBase').checked){ctx.globalAlpha=+$('iBOp').value;ctx.drawImage(img,0,0);ctx.globalAlpha=1}}
- drawColGrid(ctx,view.k);
- drawGridLines(ctx,view.k);
- drawCircRings(ctx,view.k);
- S.objs.forEach(o=>{if(layerVisible(o))drawObj(o,ctx,view.k)});drawUnits(ctx,view.k);if(typeof drawSyntax==='function')drawSyntax(ctx,view.k);if(typeof drawLobby==='function')drawLobby(ctx,view.k);if(typeof drawPlanIssues==='function')drawPlanIssues(ctx,view.k);drawTouchingSeams(ctx,view.k);drawMergeSplash(ctx,view.k);drawColumns(ctx,view.k);drawBound(ctx,view.k);drawFlows(ctx,view.k);drawDayShadows(ctx,view.k);drawEnvelope(ctx,view.k);
+ const kL=view.k/(window.UIS||1);
+ drawColGrid(ctx,kL);
+ drawGridLines(ctx,kL);
+ drawCircRings(ctx,kL);
+ S.objs.forEach(o=>{if(layerVisible(o))drawObj(o,ctx,kL)});drawUnits(ctx,kL);if(typeof drawSyntax==='function')drawSyntax(ctx,kL);if(typeof drawLobby==='function')drawLobby(ctx,kL);if(typeof drawPlanIssues==='function')drawPlanIssues(ctx,kL);drawTouchingSeams(ctx,kL);drawMergeSplash(ctx,kL);drawColumns(ctx,kL);drawBound(ctx,kL);drawFlows(ctx,kL);drawDayShadows(ctx,kL);drawEnvelope(ctx,kL);
  sels.forEach((o,i)=>{const b=bbox(o),pd=4/view.k;ctx.setLineDash([6/view.k,4/view.k]);ctx.strokeStyle=i===sels.length-1?'#d35400':'#f0b27a';ctx.lineWidth=2/view.k;ctx.strokeRect(b.x-pd,b.y-pd,b.w+2*pd,b.h+2*pd);ctx.setLineDash([]);
   // Task #127: 8 Photoshop-style handles (corners + edge midpoints) instead of the old lone
   // tl corner square -- small squares on corners, small diamonds on edge midpoints.
@@ -3688,7 +3714,7 @@ $('bGcDelete').onclick=()=>{if(!gcSel.length)return;push();S.gridLines=S.gridLin
 function renderComments(){if(typeof cloudThreadsActive==='function'&&cloudThreadsActive()){cloudRenderThreads();return}const cs=S.objs.filter(o=>o.type==='comment'),cl=$('cList');cl.innerHTML='';
  cs.forEach((c,i)=>{const d=document.createElement('div');d.className='crow'+(c.resolved?' res':'');
   d.innerHTML=`<b>#${i+1}</b> ${c.resolved?'✓ ':''}${(c.text||'(empty)').replace(/</g,'&lt;')}<div class="ct">${new Date(c.ts).toLocaleString()}</div>`;
-  d.onclick=()=>{sels=[c];setTool('select');loadSel();view.x=cv.width/2-c.x*view.k;view.y=cv.height/2-c.y*view.k;sync()};
+  d.onclick=()=>{sels=[c];setTool('select');loadSel();view.x=cvW/2-c.x*view.k;view.y=cvH/2-c.y*view.k;sync()};
   cl.appendChild(d)});
  $('ctot').innerHTML=cs.length?`${cs.length} comment${cs.length>1?'s':''} · ${cs.filter(c=>!c.resolved).length} open`:'No comments yet'}
 function loadSel(){const s=sel();if(!s)return;if(s.name)$('iName').value=s.name;if(s.fill)$('iFill').value=s.fill;if(s.stroke)$('iStroke').value=s.stroke;if(s.op)$('iOp').value=s.op;
@@ -5532,7 +5558,7 @@ $('bGen').onclick=()=>{if(!S.verified&&!confirm('The scale has not been verified
  sels=S.objs.filter(o=>o.gen);setTool('select');sync();if(mode==='lot')fitAll();toast(`Generated ${out.length} rooms at exact program areas. Refine with Select + Align.`)};
 function fitAll(){let W=img.width||0,H=img.height||0;S.objs.forEach(o=>{const b=bbox(o);W=Math.max(W,b.x+b.w);H=Math.max(H,b.y+b.h)});
  if(!(W>0)||!(H>0)){view={k:1,x:40,y:40};draw();return}
- const k=Math.min(cv.width/W,cv.height/H)*.95;view={k,x:(cv.width-W*k)/2,y:(cv.height-H*k)/2};draw()}
+ const k=Math.min(cvW/W,cvH/H)*.95;view={k,x:(cvW-W*k)/2,y:(cvH-H*k)/2};draw()}
 /* ---------- io ---------- */
 function dl(name,url){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
 $('bPng').onclick=()=>{const c=document.createElement('canvas');let W=img.width,H=img.height;S.objs.forEach(o=>{const b=bbox(o);W=Math.max(W,b.x+b.w+20);H=Math.max(H,b.y+b.h+20)});
@@ -5906,7 +5932,7 @@ function setupFloatDrag(handle,panelSel,isLocked){let on=false,sx=0,sy=0,ot=0,ol
  const move=e=>{if(!on)return;const p=document.querySelector(panelSel);
   let nt=Math.max(0,Math.min(window.innerHeight-40,ot+(e.clientY-sy)));
   let nl=Math.max(0,Math.min(window.innerWidth-40,ol+(e.clientX-sx)));
-  p.style.top=nt+'px';p.style.left=nl+'px';p.style.right='auto';p.style.bottom='auto';
+  const zf=parseFloat(getComputedStyle(p).zoom)||1;p.style.top=(nt/zf)+'px';p.style.left=(nl/zf)+'px';p.style.right='auto';p.style.bottom='auto';
   if(panelSel==='#view3dBar'&&typeof positionMetricsBelowView3d==='function')positionMetricsBelowView3d()};
  handle.style.touchAction='none';
  handle.addEventListener('mousedown',start);
@@ -5924,10 +5950,11 @@ function setupFloatDrag(handle,panelSel,isLocked){let on=false,sx=0,sy=0,ot=0,ol
 // Runs from resize() (window resize, iPad rotation, panel collapse/float) and is skipped for any
 // widget the user has dragged (style.left set), so a custom spot is never overridden.
 function positionHudDefaults(){const r=$('cvw').getBoundingClientRect();if(!r.width&&!r.height)return;
- const vb=$('view3dBar');if(!vb.style.left)vb.style.top=(r.top+14)+'px';
+ const zf=el=>parseFloat(getComputedStyle(el).zoom)||1;
+ const vb=$('view3dBar');if(!vb.style.left)vb.style.top=((r.top+14)/zf(vb))+'px';
  ['axisGizmo2D','gizmoDock'].forEach(id=>{const el=$(id);
   if(el.style.left)el.style.bottom='auto';
-  else{el.style.top='';el.style.bottom=Math.max(14,window.innerHeight-r.bottom+14)+'px'}});
+  else{el.style.top='';el.style.bottom=(Math.max(14,window.innerHeight-r.bottom+14)/zf(el))+'px'}});
  if(typeof positionMetricsBelowView3d==='function')positionMetricsBelowView3d()}
 setupFloatDrag($('dragNav'),'nav');
 setupFloatDrag($('dragSide'),'aside');
@@ -5999,8 +6026,9 @@ function positionMetricsBelowView3d(){const mp=$('metricsPanel');if(mp.style.lef
  // Docked: metricsPanel is position:absolute, i.e. already relative to #cvw's own box, so its
  // right:14px is correct as-is (no sidew correction needed) and vb.bottom (viewport-space) has
  // to be converted into #cvw-relative space by subtracting #cvw's own viewport-space top.
- if(mp.classList.contains('floating')){mp.style.top=vb.bottom+'px';mp.style.right='calc(var(--sidew) + 14px)'}
- else{const cvwTop=$('cvw').getBoundingClientRect().top;mp.style.top=(vb.bottom-cvwTop)+'px';mp.style.right='14px'}}
+ const mz=parseFloat(getComputedStyle(mp).zoom)||1;
+ if(mp.classList.contains('floating')){mp.style.top=(vb.bottom/mz)+'px';mp.style.right='calc(var(--sidew) + 14px)'}
+ else{const cvwTop=$('cvw').getBoundingClientRect().top;mp.style.top=((vb.bottom-cvwTop)/mz)+'px';mp.style.right='14px'}}
 setupFloatDrag($('dragMetrics'),'#metricsPanel',()=>hud.metrics.locked);
 // Task #126: shared "position lock + size" popover for the floating HUD overlays, opened by a
 // small gear button on each one (view3dBar, and gizmoDock/axisGizmo2D which share one "axis"
@@ -6104,7 +6132,7 @@ function setupSplitter(el,cssVar,min,max,invert){
  el.addEventListener('mousedown',e=>{if(document.body.classList.contains(cssVar==='--navw'?'navFloat':'sideFloat')||document.body.classList.contains(cssVar==='--navw'?'navOff':'sideOff'))return;on=true;el.classList.add('active');document.body.classList.add('resizing');
   startX=e.clientX;startVal=parseInt(getComputedStyle(document.body).getPropertyValue(cssVar))||min;e.preventDefault()});
  window.addEventListener('mousemove',e=>{if(!on)return;const dx=e.clientX-startX;
-  let v=invert?startVal-dx:startVal+dx;v=Math.max(min,Math.min(max,v));
+  const u=window.UIS||1;let v=invert?startVal-dx/u:startVal+dx/u;v=Math.max(min,Math.min(max,v));
   document.body.style.setProperty(cssVar,v+'px');resize()});
  window.addEventListener('mouseup',()=>{if(on){on=false;el.classList.remove('active');document.body.classList.remove('resizing');resize()}});
 }
@@ -6575,7 +6603,7 @@ function cloudRenderThreads(){const cl=$('cList');if(!cl)return;
  const open=roots.filter(c=>!c.resolved).length;
  $('ctot').innerHTML=`${roots.length} thread${roots.length===1?'':'s'} · ${open} open · <label style="display:inline"><input type="checkbox" id="cShowResolved"${showRes?' checked':''}> show resolved</label>`;
  $('cShowResolved').onchange=()=>cloudRenderThreads();
- cl.querySelectorAll('[data-zoom]').forEach(a=>a.onclick=e=>{e.preventDefault();const o=S.objs.find(x=>x.cid===a.dataset.zoom);if(o){sels=[o];view.x=cv.width/2-o.x*view.k;view.y=cv.height/2-o.y*view.k;sync()}else toast('That comment is on another floor')});
+ cl.querySelectorAll('[data-zoom]').forEach(a=>a.onclick=e=>{e.preventDefault();const o=S.objs.find(x=>x.cid===a.dataset.zoom);if(o){sels=[o];view.x=cvW/2-o.x*view.k;view.y=cvH/2-o.y*view.k;sync()}else toast('That comment is on another floor')});
  cl.querySelectorAll('[data-res]').forEach(a=>a.onclick=e=>{e.preventDefault();const c=roots.find(x=>x.id===a.dataset.res);cloudSetResolved(c.id,!c.resolved)});
  cl.querySelectorAll('.cReply').forEach(t=>{t.oninput=()=>{cloudState.replyDrafts[t.dataset.reply]=t.value};
   t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();cloudReply(t.dataset.reply,t.value)}};
@@ -7658,6 +7686,7 @@ const TOURS=[
  {sel:'#scalePill',title:'Scale',body:'Red means the plan has no real scale yet. Click it to set the scale from a known length. It turns green when done.'},
  {sel:'#bUndo',title:'Undo / redo',body:'Every change can be undone (<kbd>Ctrl+Z</kbd>) and redone (<kbd>Ctrl+Y</kbd>).'},
  {sel:'#hamMenu',before:tMenu,title:'The ☰ menu',body:'<b>File</b>: save (downloads a project file — your lasting copy), open, version history, CAD import. <b>Export</b>: PNG, sheet, SVG, DXF, CSV, Excel. <b>Advanced</b>: plan assistant and daylight. <b>View</b>: console. <b>Settings</b>: AI keys. The guided tours are here too.'},
+ {sel:'#uiVal',before:tMenu,hl:el=>el.closest('.hamRow'),title:'Interface size',body:'On a big or high-resolution screen everything is made bigger automatically. Use <b>−</b> / <b>+</b> to change it, <b>Auto</b> to fit this screen again — or <kbd>Ctrl+Alt+=</kbd> / <kbd>Ctrl+Alt+-</kbd> / <kbd>Ctrl+Alt+0</kbd>. The drawing itself is not affected.'},
  {sel:'#floorbar',title:'Floors',body:'One tab per floor. <b>+ Floor</b> adds a floor; <b>Delete floor</b> removes the open one.'},
  {sel:'nav',title:'Tools (left)',body:'Everything you draw with. A small triangle on a button means more tools sit under it — click and hold, or click the triangle.'},
  {sel:'nav [data-grp="selectmove"]',title:'Move and Select',body:'<b>Move</b> (<kbd>G</kbd>) picks and drags. <b>Select</b> (<kbd>V</kbd>) only selects. <b>Rotate</b> (<kbd>O</kbd>) sits just below.'},
@@ -7764,14 +7793,14 @@ function tourGo(i){const t=tourCur;if(!t)return;if(i<0)i=0;if(i>=t.steps.length)
   if(st.wait){tourPoll=setInterval(()=>{let ok=false;try{ok=st.wait(base)}catch(e){}if(ok){clearInterval(tourPoll);tourPoll=null;tr.innerHTML='<span class="tcTag ok">✔ Done</span> press Next';$('tcNext').focus()}else tourPlace(st,true)},400)}},120)}
 function tourPlace(st,quiet){const spot=$('tourSpot'),card=$('tourCard');let el=st.sel?tq(st.sel):null;if(el&&st.hl){try{el=st.hl(el)||el}catch(e){}}
  const ok=tVisible(el);if(ok&&!quiet){const pane=el.closest('.pane,aside,.mb,.scroll');if(pane)el.scrollIntoView({block:'nearest'})}
- const W=window.innerWidth,H=window.innerHeight,cw=Math.min(340,W-24);card.style.width=cw+'px';
- if(!ok){spot.style.display='none';card.style.left=Math.round((W-cw)/2)+'px';card.style.top=Math.round(H*.3)+'px';card.classList.add('tcCenter');
+ const W=window.innerWidth,H=window.innerHeight,zf=parseFloat(getComputedStyle(card).zoom)||1,cw=Math.min(340,(W-24)/zf);card.style.width=cw+'px';const cwV=cw*zf;
+ if(!ok){spot.style.display='none';card.style.left=Math.round((W-cwV)/2/zf)+'px';card.style.top=Math.round(H*.3/zf)+'px';card.classList.add('tcCenter');
   if(st.sel&&!quiet)$('tcBody').innerHTML=st.body+'<div class="sub" style="margin-top:6px">(This control is not on screen right now — it appears when the step above is done.)</div>';return}
  card.classList.remove('tcCenter');const r=el.getBoundingClientRect(),p=6;spot.style.display='block';
  Object.assign(spot.style,{left:(r.left-p)+'px',top:(r.top-p)+'px',width:(r.width+2*p)+'px',height:(r.height+2*p)+'px'});
- const ch=card.offsetHeight||180;let x,y;
- if(r.right+cw+20<W){x=r.right+14;y=r.top}else if(r.left-cw-20>0){x=r.left-cw-14;y=r.top}else{x=Math.min(W-cw-12,Math.max(12,r.left));y=r.bottom+14>H-ch?Math.max(12,r.top-ch-14):r.bottom+14}
- y=Math.max(12,Math.min(H-ch-12,y));card.style.left=Math.round(x)+'px';card.style.top=Math.round(y)+'px'}
+ const ch=(card.offsetHeight||180)*zf;let x,y;
+ if(r.right+cwV+20<W){x=r.right+14;y=r.top}else if(r.left-cwV-20>0){x=r.left-cwV-14;y=r.top}else{x=Math.min(W-cwV-12,Math.max(12,r.left));y=r.bottom+14>H-ch?Math.max(12,r.top-ch-14):r.bottom+14}
+ y=Math.max(12,Math.min(H-ch-12,y));card.style.left=Math.round(x/zf)+'px';card.style.top=Math.round(y/zf)+'px'}
 window.addEventListener('resize',()=>{if(tourCur)tourPlace(tourCur.steps[tourIdx],true)});
 document.addEventListener('keydown',e=>{if(!tourCur)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tourEnd()}else if(e.key==='ArrowRight'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){tourGo(tourIdx+1)}else if(e.key==='ArrowLeft'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){tourGo(tourIdx-1)}},true);
 function tourPicker(){const m=$('tourPick');$('tourList').innerHTML=TOURS.map(t=>`<button class="tourItem" data-tour="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.sub)} · ${t.steps.length} steps</span></button>`).join('');
@@ -7827,6 +7856,28 @@ setTimeout(async()=>{let prev=null;try{prev=await asGet('current')}catch(e){asEr
   $('asDiscard').onclick=async()=>{b.style.display='none';try{await asDel('recover')}catch(e){}toast('Autosaved copy discarded',2500)}}},700);
 setInterval(asStatus,60000);
 
+
+// ========================================================================
+// V16.8: Interface size. Auto picks a size from the screen (1920x1080 = 100%; a 2560x1440 monitor
+// at 100% Windows/macOS scaling = 135%; 4K = 175% max); the menu / Ctrl+Alt+= / - / 0 override it.
+// Saved per browser. The drawing itself is never scaled -- only buttons, text, panels and the
+// labels drawn on the plan.
+// ========================================================================
+var UIS=1,uiPref=null;
+function uiAutoVal(){const f=Math.min(window.innerWidth/1920,window.innerHeight/1080);return f<1.05?1:Math.min(1.75,Math.round(f*20)/20)}
+function uiApply(v,save){if(v!=null){uiPref=v;if(save){try{localStorage.setItem('zsUiScale',v==='auto'?'auto':String(v))}catch(e){}}}
+ const val=uiPref==null||uiPref==='auto'?uiAutoVal():Math.max(.8,Math.min(2,+uiPref));const lbl=$('uiVal');if(lbl)lbl.textContent=(uiPref==null||uiPref==='auto'?'Auto ':'')+Math.round(val*100)+'%';
+ if(Math.abs(val-UIS)<1e-3&&v==null&&uiApply.done)return;uiApply.done=true;UIS=val;window.UIS=val;
+ document.body.style.setProperty('--ui',String(val));
+ try{resize()}catch(e){}setTimeout(()=>{try{resize()}catch(e){}},220)}
+try{const p=localStorage.getItem('zsUiScale');uiPref=p&&p!=='auto'?+p:'auto'}catch(e){uiPref='auto'}
+const uiStep=d=>{const cur=UIS;uiApply(Math.max(.8,Math.min(2,Math.round((cur+d)*20)/20)),true)};
+$('uiMinus').onclick=()=>uiStep(-.1);$('uiPlus').onclick=()=>uiStep(.1);$('uiAuto').onclick=()=>uiApply('auto',true);
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||!e.altKey)return;if(e.key==='='||e.key==='+'){e.preventDefault();uiStep(.1)}else if(e.key==='-'||e.key==='_'){e.preventDefault();uiStep(-.1)}else if(e.key==='0'){e.preventDefault();uiApply('auto',true)}});
+window.addEventListener('resize',()=>{if(uiPref==='auto')uiApply()});
+// moving the window to a screen with another pixel density re-sizes the canvas backing store
+(function watchDpr(){try{const m=matchMedia(`(resolution: ${window.devicePixelRatio||1}dppx)`);m.addEventListener('change',()=>{try{resize()}catch(e){}watchDpr()},{once:true})}catch(e){}})();
+uiApply();
 // ========================================================================
 // V15.1: Plan assistant (Advanced) -- trace the plan image with plain image processing (no AI),
 // check the drawn model for gaps, ask for what's missing, then hand over to the advanced runs
@@ -8203,7 +8254,7 @@ function paRunCheck(){const iss=[],ign=new Set(S.paIgnored||[]),add=o=>{if(!ign.
 function paAssume(){const a=S.assume||{};return{wallH:+a.wallH||2.7,doorH:+a.doorH||2.05,sillH:+a.sillH||.9}}
 // after a fix, re-check (most fixes change the plan) but stay near the same place in the list
 function paAfterFix(){const keep=paFocus;paRunCheck();paFocus=Math.min(Math.max(0,keep),paIssues.length-1);paRender();if(paFocus>=0)paZoomTo(paIssues[paFocus]);draw()}
-function paZoomTo(is){if(!is||!is.at)return;const k=Math.max(view.k,.6);view.k=k;view.x=cv.width/2-is.at.x*k;view.y=cv.height/2-is.at.y*k;draw()}
+function paZoomTo(is){if(!is||!is.at)return;const k=Math.max(view.k,.6);view.k=k;view.x=cvW/2-is.at.x*k;view.y=cvH/2-is.at.y*k;draw()}
 function paIgnore(key){S.paIgnored=[...new Set([...(S.paIgnored||[]),key])];paAfterFix()}
 function paInputHtml(is){const a=paAssume();
  if(is.input==='north')return`<div class="row" style="margin-top:6px"><div><label>North angle (° clockwise from up)</label><input type="number" id="paNorth" step="5" value="${+$('iNorthA').value||0}"></div><div style="flex:0;align-self:flex-end"><button class="pri" data-pa="north">Confirm</button></div></div>`;
