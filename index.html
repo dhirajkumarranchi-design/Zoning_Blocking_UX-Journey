@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Review fix: bump this version number (here AND the .betaTag span below) with every shipped
      version from now on -- it had gone stale at "v12" for several versions. -->
-<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.4</title>
+<html lang="en"><head><meta charset="utf-8"><title>Zoning Studio — Beta v16.5</title>
 <style>
 :root{--acc:#c99a5c;--acc2:#3a2f20;--acc2txt:#e8c088;--line:#3d3d3d;--txt:#e4e4e4;--mut:#9a9a9a;--bg:#1b1b1b;--panel:#262626;--panel2:#2f2f2f;--inputbg:#1f1f1f;--border2:#4a4a4a;--canvaspaper:#303030}
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,Arial,sans-serif}
@@ -63,6 +63,7 @@ body.navFloat{--navw:0px!important}body.sideFloat{--sidew:0px!important}
 #tourPick{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:61}
 .tourItem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px}
 .tourItem span{font-size:12px;color:var(--mut)}
+#asBanner{position:fixed;left:50%;top:96px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--acc);border-radius:10px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:56;font-size:13px}
 #tourHint{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:55;font-size:13px}
 /* V16.1: a floating pane hides its splitter (it has no docked column to resize), and the
    collapse button MINIMISES it in place to its title bar instead of docking it. */
@@ -401,7 +402,7 @@ input[type=date],input[type=time]{color-scheme:dark}
 </div>
 <div id="toolView">
 <header>
- <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.4</i></div>
+ <div class="logo">Zoning <span>Studio</span><i class="betaTag">BETA v16.5</i></div>
  <div class="hb"><button id="bPlan">📂 Floor plan</button><button id="bProg" class="pri">📋 Space program</button></div>
  <div class="hb"><button id="bBell" title="Notifications" style="display:none">🔔<span id="bellN"></span></button><button id="bCloud">☁ Cloud</button><span id="cwStatusPill" class="sub" style="margin-left:4px"></span></div>
  <div class="hb"><span style="font-size:12px;color:#777">Units</span><div class="seg"><button id="uSF" class="on">SF</button><button id="uM2">m²</button></div></div>
@@ -1015,7 +1016,7 @@ input[type=date],input[type=time]{color-scheme:dark}
   <div class="foot" id="ctot"></div>
  </div>
 </aside>
-<footer><span id="fScale"></span><span id="fCur"></span><span id="fZoom"></span><span id="fSel"></span>
+<footer><span id="fSave" style="color:var(--acc2txt)"></span><span id="fScale"></span><span id="fCur"></span><span id="fZoom"></span><span id="fSel"></span>
  <span style="display:flex;align-items:center;gap:5px"><label for="cmdLine" style="opacity:.75">Command:</label><input id="cmdLine" title="AutoCAD-style command line — type a tool or action name/abbreviation (MOVE, M, ROTATE, RO, RECTANG, REC, LINE, ERASE, COPY, ARRAY, UNDO…) and press Enter. Esc clears it. This never collides with the single-key shortcuts below, which only fire outside text boxes." placeholder="type a command, Enter to run" style="width:190px;background:#161616;color:#eee;border:1px solid #444;border-radius:3px;padding:2px 7px;font-size:11.5px"></span>
  <span style="flex:1 1 0;min-width:0"></span><span class="fHint fHintTouch" title="Touch gestures">Pinch to zoom · two-finger drag to pan · long-press for the menu · double-tap to finish a shape or rename a zone</span><span class="fHint fHintMouse" title="Wheel zoom · Space-drag pan · Shift-click / box multi-select · Shift = 90° · Rotate (O): 10° steps, Shift 90°, Ctrl/Cmd+Shift 45° · Ctrl+A/C/V · Ctrl+Shift+D duplicate · Ctrl+D Daylight · Del · Command line ← AutoCAD-style (type MOVE, RO, REC, LINE, ERASE…)">Wheel zoom · Space-drag pan · Shift-click / box multi-select · Shift = 90° · Rotate (O): 10° steps, Shift 90°, Ctrl/Cmd+Shift 45° · Ctrl+A/C/V · Ctrl+Shift+D duplicate · Ctrl+D Daylight · Del · Command line ← AutoCAD-style (type MOVE, RO, REC, LINE, ERASE…)</span></footer>
 
@@ -1130,7 +1131,8 @@ input[type=date],input[type=time]{color-scheme:dark}
    <div><label>Model (optional override)</label><input id="setAiModel" placeholder="leave blank for the default"></div>
   </div>
   <div style="margin-top:8px"><label>AI provider API key</label><input id="setAiKey" placeholder="API key for the selected provider" type="password"></div>
-  <div class="sub" style="margin-top:6px">Keys are kept only in this browser (localStorage) and every call goes straight from your browser to the provider — there's no backend in between. Anyone with access to this browser profile could read them back out.</div>
+  <label style="display:flex;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" id="setRemember"> Remember keys on this device</label>
+  <div class="sub" style="margin-top:4px">Off (recommended): your API keys (AI, Google Maps, custom APIs) are kept only until you close this browser tab, then forgotten. On: they are saved in this browser's storage as plain text — anyone using this browser profile could read them. Either way every call goes straight from your browser to the provider — there's no backend in between.</div>
   <button class="pri" id="bDigitize" style="width:100%;margin-top:10px">🪄 Auto-digitize the current floor plan</button>
   <div class="sub" id="setAiMsg" style="margin-top:6px;min-height:14px"></div>
   <div style="border-top:1px solid var(--line);margin:16px 0"></div>
@@ -1389,6 +1391,7 @@ input[type=date],input[type=time]{color-scheme:dark}
  <div class="mb"><div class="sub" style="margin-bottom:10px">Each tour points at the real controls. Leave any time with <b>Esc</b>.</div><div id="tourList"></div></div>
  <div class="mf"><button id="tourPickClose">Close</button></div>
 </div></div>
+<div id="asBanner"><span>💾 Unsaved work from <b id="asWhen"></b> was found in this browser.</span><button class="pri" id="asRestore">Restore it</button><button id="asDiscard">Discard</button></div>
 <div id="tourHint"><span>👋 New here? Take a 2-minute tour of the screen.</span><button class="pri" id="tourHintGo">Start tour</button><button id="tourHintNo">No thanks</button></div>
 <div id="docView">
 <div class="docWrap">
@@ -1441,6 +1444,7 @@ input[type=date],input[type=time]{color-scheme:dark}
  <section class="docCard" id="docNew">
   <h2>What's new</h2>
   <ul>
+   <li><b>v16.5</b> — <b>Privacy &amp; safety</b>: autosave in your browser with restore after a crash or reload, a warning before you close with unsaved work, API keys kept for the session only unless you tick <i>Remember keys</i>, and integrity checks on every outside code library. New <i>Privacy &amp; data</i> section below.</li>
    <li><b>v16.4</b> — The app is now called <b>Zoning Studio</b> (was Design Studio). The name is updated everywhere: header, documentation, guided tours, exported sheets, invites and cloud emails.</li>
    <li><b>v16.3</b> — <b>Guided tours</b> (☰ menu → <i>Guided tours</i>): four step-by-step tours that point at the real controls — the interface, your first floor plan, the space program, and lobby flow &amp; security. This documentation was brought up to date.</li>
    <li><b>v16.2</b> — <b>Lobby flow</b> tab: arrival peak, gate and screening lanes, queue waits and queue area (Fruin LOS), tailgating, and an agent simulation on the plan.</li>
@@ -1530,6 +1534,28 @@ input[type=date],input[type=time]{color-scheme:dark}
   <p class="docMut">Every default has a source or a stated assumption — see <i>Data &amp; assumptions</i> at the bottom of the Lobby tab. People cannot walk around a gate line in the simulation, so draw walls or barriers beside the gates.</p>
  </section>
 
+
+ <section class="docCard" id="docPrivacy">
+  <h2>Privacy &amp; data — where your work lives</h2>
+  <p>Zoning Studio runs entirely in your browser. There is no Zoning Studio server: GitHub Pages only sends the app's code to you, and never receives your plans.</p>
+  <h3>Stays on your device</h3>
+  <ul>
+   <li><b>Your project</b> — floor plan image, PDF or CAD file, space program, zones, analysis results — is read and drawn in the open tab. Nothing is uploaded when you open a plan or import a program.</li>
+   <li><b>Autosave</b> keeps a copy of the project in this browser (IndexedDB) a couple of seconds after each change; the status bar shows <i>✔ Autosaved 12:31</i>. After a crash or a reload you are offered <b>Restore it</b> / <b>Discard</b>. Autosave is per browser and per device — it is not a backup. Clearing browsing data deletes it.</li>
+   <li><b>💾 Save</b> downloads <code>zoning_project.json</code> — the copy you keep, share or archive. If you close or reload the tab with changes that are not in a file or in Cloud, the browser warns you first.</li>
+   <li><b>Settings</b> (units, my furniture, display choices) stay in this browser's storage.</li>
+   <li><b>API keys</b> (AI provider, Google Maps, custom APIs) are kept only until the tab closes, unless you tick <b>Remember keys on this device</b> in ⚙ Settings. Remembered keys are stored as plain text in this browser — do not remember them on a shared computer.</li>
+  </ul>
+  <h3>Leaves your device only when you choose</h3>
+  <ul>
+   <li><b>☁ Cloud</b> — only after you sign in and save to a workspace. The whole project, plan image included, is stored in the app's Supabase database. A login is needed, and database row rules let only the project's members read it. (The Supabase key visible in the page is a public key by design; the row rules are what protect the data.)</li>
+   <li><b>AI features</b> — Plan assistant AI tracing, auto-digitize and console feedback — only when you press them, with your own key. The plan image and a prompt go directly from your browser to the provider you picked (Anthropic, OpenAI or Google) under that provider's terms.</li>
+   <li><b>Address lookup</b> for daylight — only the address you type goes to Google Maps.</li>
+  </ul>
+  <h3>Code from outside</h3>
+  <p>Some readers load on demand from public CDNs: the PDF reader, the Supabase client and the OCR reader carry <b>integrity hashes</b>, so the browser refuses a file that has been changed. The DWG reader and the OCR worker load from pinned versions on jsDelivr but cannot carry a hash.</p>
+  <p class="docMut">Working on confidential client plans? Check your organisation's policy before using Cloud or the AI features — both send the plan to a third party. Without them, nothing leaves your computer.</p>
+ </section>
  <section class="docCard" id="docTours">
   <h2>Guided tours</h2>
   <p>Open <b>☰ → 🎓 Guided tours</b>. Each tour highlights the real control and explains it; use <b>Next</b>, <b>Back</b> or <b>Esc</b> to leave. Steps marked <i>Try it</i> wait until you do the action (or press Next to skip).</p>
@@ -1605,7 +1631,7 @@ input[type=date],input[type=time]{color-scheme:dark}
      never connects a project), the app below checks for `window.supabase` before using it and
      simply keeps the Cloud panel in its "not connected" state -- everything else works offline
      exactly as before this feature existed. -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script>
 /* ---------- in-app console (captures console.log/warn/error + app toasts) ---------- */
 const CL_MAX=300,clEntries=[];
@@ -3711,13 +3737,25 @@ function renderAiProviderOptions(selected){const sel=$('setAiProvider');if(!sel)
 function renderCustomApiList(){const box=$('customApiList');if(!box)return;
  box.innerHTML=customApisDraft.map((api,i)=>`<div class="row" style="align-items:center;margin-top:6px"><div style="flex:1;font-size:12px">${(api.name||'API '+(i+1)).replace(/</g,'&lt;')} <span class="sub">${(api.endpoint||'').replace(/</g,'&lt;')}</span></div><button type="button" data-rm="${i}" title="Remove" style="flex:0 0 32px">✕</button></div>`).join('')||'<div class="sub">No custom APIs added yet.</div>';
  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{customApisDraft.splice(+b.dataset.rm,1);renderCustomApiList();renderAiProviderOptions($('setAiProvider').value)})}
-function loadSettings(){let s={};try{s=JSON.parse(localStorage.getItem('zsSettings')||'{}')}catch(e){}
+// V16.5: API keys are secrets. Unless "Remember keys on this device" is ticked they live in
+// sessionStorage (gone when the tab closes); everything else stays in localStorage.
+function zsReadSettings(){let s={};try{s=JSON.parse(localStorage.getItem('zsSettings')||'{}')}catch(e){}
+ if(s.rememberKeys==null)s.rememberKeys=!!(s.aiKey||s.gmapsKey||(Array.isArray(s.customApis)&&s.customApis.some(a=>a&&a.key)));
+ if(!s.rememberKeys){let k={};try{k=JSON.parse(sessionStorage.getItem('zsSecrets')||'{}')}catch(e){}
+  s.aiKey=k.aiKey||'';s.gmapsKey=k.gmapsKey||'';if(Array.isArray(s.customApis))s.customApis=s.customApis.map((a,i)=>({...a,key:(k.custom||{})[a.name+'#'+i]||''}))}
+ return s}
+function loadSettings(){const s=zsReadSettings();$('setRemember').checked=!!s.rememberKeys;
  $('setGMapsKey').value=s.gmapsKey||'';$('setAiModel').value=s.aiModel||'';$('setAiKey').value=s.aiKey||'';
  customApisDraft=Array.isArray(s.customApis)?JSON.parse(JSON.stringify(s.customApis)):[];
  renderAiProviderOptions(s.aiProvider||'anthropic');renderCustomApiList();
  return {...s,customApis:customApisDraft}}
-function saveSettings(){const s={gmapsKey:$('setGMapsKey').value,aiProvider:$('setAiProvider').value,aiModel:$('setAiModel').value,aiKey:$('setAiKey').value,customApis:customApisDraft};
- try{localStorage.setItem('zsSettings',JSON.stringify(s))}catch(e){}return s}
+function saveSettings(){const remember=$('setRemember').checked,s={gmapsKey:$('setGMapsKey').value,aiProvider:$('setAiProvider').value,aiModel:$('setAiModel').value,aiKey:$('setAiKey').value,customApis:customApisDraft,rememberKeys:remember};
+ let stored=s;if(!remember){const custom={};customApisDraft.forEach((a,i)=>{if(a.key)custom[a.name+'#'+i]=a.key});
+  try{sessionStorage.setItem('zsSecrets',JSON.stringify({aiKey:s.aiKey,gmapsKey:s.gmapsKey,custom}))}catch(e){}
+  stored={...s,aiKey:'',gmapsKey:'',customApis:customApisDraft.map(a=>({...a,key:''}))}}
+ else{try{sessionStorage.removeItem('zsSecrets')}catch(e){}}
+ try{localStorage.setItem('zsSettings',JSON.stringify(stored))}catch(e){}return s}
+$('setRemember').onchange=()=>saveSettings();
 $('bAddCustomApi').onclick=()=>{const name=$('setCustomName').value.trim(),endpoint=$('setCustomEndpoint').value.trim();
  if(!name||!endpoint){toast('Give the custom API a name and an endpoint URL');return}
  customApisDraft.push({name,endpoint,method:$('setCustomMethod').value,headers:$('setCustomHeaders').value.trim(),bodyTemplate:$('setCustomBody').value.trim(),respPath:$('setCustomRespPath').value.trim(),key:$('setCustomKey').value.trim()});
@@ -4811,9 +4849,13 @@ $('iDoorType').onchange=$('iSwing').onchange=$('iDoorW').onchange=()=>{const s=s
 $('iEquip').onchange=$('iEquipLbl').onchange=()=>{const s=sel();if(!s||s.type!=='security')return;push();s.kind=$('iEquip').value;s.label=$('iEquipLbl').value;sync()};
 $('iCmTxt').onchange=$('iCmRes').onchange=()=>{const s=sel();if(!s||s.type!=='comment')return;if(s.cid)s._cdirty=true;push();s.text=$('iCmTxt').value;s.resolved=$('iCmRes').checked;sync()};
 /* ---------- floor plan ---------- */
-function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error('PDF support needs internet. Export the plan as PNG/JPG instead.'));document.head.appendChild(s)})}
+// V16.5: optional Subresource Integrity -- the browser refuses the file if its hash doesn't match
+function loadScript(src,integrity){return new Promise((r,j)=>{const s=document.createElement('script');if(integrity){s.integrity=integrity;s.crossOrigin='anonymous'}s.src=src;s.onload=r;s.onerror=()=>j(new Error('PDF support needs internet. Export the plan as PNG/JPG instead.'));document.head.appendChild(s)})}
 async function openPlan(f){if(/\.(dxf|dwg)$/i.test(f.name))return cadOpenFile(f);try{let url;
- if(/\.pdf$/i.test(f.name)){toast('Rendering PDF…');if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ if(/\.pdf$/i.test(f.name)){toast('Rendering PDF…');if(!window.pdfjsLib){await loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e');
+   // the worker can't take an integrity attribute, so fetch it with one and hand pdf.js a local copy
+   const wr=await fetch('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',{integrity:'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2',mode:'cors'});if(!wr.ok)throw new Error('PDF worker failed to load');
+   pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await wr.text()],{type:'text/javascript'}))}
   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,pg=await pdf.getPage(1),vp=pg.getViewport({scale:3}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
   await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;url=c.toDataURL('image/png')}
  else url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
@@ -7590,7 +7632,7 @@ const TOURS=[
  {sel:()=>$('uSF').parentElement,title:'Units',body:'Switch every area between <b>SF</b> and <b>m²</b>. Lengths in the panels stay in metres.'},
  {sel:'#scalePill',title:'Scale',body:'Red means the plan has no real scale yet. Click it to set the scale from a known length. It turns green when done.'},
  {sel:'#bUndo',title:'Undo / redo',body:'Every change can be undone (<kbd>Ctrl+Z</kbd>) and redone (<kbd>Ctrl+Y</kbd>).'},
- {sel:'#hamMenu',before:tMenu,title:'The ☰ menu',body:'<b>File</b>: save, open, version history, CAD import. <b>Export</b>: PNG, sheet, SVG, DXF, CSV, Excel. <b>Advanced</b>: plan assistant and daylight. <b>View</b>: console. <b>Settings</b>: AI keys. The guided tours are here too.'},
+ {sel:'#hamMenu',before:tMenu,title:'The ☰ menu',body:'<b>File</b>: save (downloads a project file — your lasting copy), open, version history, CAD import. <b>Export</b>: PNG, sheet, SVG, DXF, CSV, Excel. <b>Advanced</b>: plan assistant and daylight. <b>View</b>: console. <b>Settings</b>: AI keys. The guided tours are here too.'},
  {sel:'#floorbar',title:'Floors',body:'One tab per floor. <b>+ Floor</b> adds a floor; <b>Delete floor</b> removes the open one.'},
  {sel:'nav',title:'Tools (left)',body:'Everything you draw with. A small triangle on a button means more tools sit under it — click and hold, or click the triangle.'},
  {sel:'nav [data-grp="selectmove"]',title:'Move and Select',body:'<b>Move</b> (<kbd>G</kbd>) picks and drags. <b>Select</b> (<kbd>V</kbd>) only selects. <b>Rotate</b> (<kbd>O</kbd>) sits just below.'},
@@ -7604,7 +7646,7 @@ const TOURS=[
  {sel:'aside .tabs',before:tTab('pP'),title:'Properties (right)',body:'<b>Program</b> space program · <b>Zones</b> area by function · <b>Flow</b> adjacency · <b>Syntax</b> space syntax · <b>Properties</b> the selected object and display settings · <b>Lobby</b> gates and queues · <b>Comments</b>.'},
  {sel:'#dragSide',title:'Move, minimise, resize',body:'Same buttons as the tool panel. Float it with <b>⧉</b>, drag the title bar, minimise with <b>–</b>, and drag the bottom-right corner to resize.'},
  {sel:'#cvw',title:'The canvas',body:'Your plan. Wheel to zoom, hold <kbd>Space</kbd> and drag to pan. The north arrow, scale bar, axis gizmo and 2D/3D switch float on top — each has a ⚙ for lock and size.'},
- {sel:'footer',title:'Status bar',body:'Scale, cursor position, zoom, selection, and a command line: type <kbd>REC</kbd>, <kbd>LINE</kbd> … and press Enter, like AutoCAD.'},
+ {sel:'footer',title:'Status bar',body:'Autosave status (your work is kept in this browser as you go — still use <b>💾 Save</b> for a file), scale, cursor position, zoom, selection, and a command line: type <kbd>REC</kbd>, <kbd>LINE</kbd> … and press Enter, like AutoCAD.'},
  {title:'That is the tour',body:'Next, take <b>2 · Your first floor plan</b> to draw your first rooms. All tours are in <b>☰ → 🎓 Guided tours</b>, and the full guide is in the <b>1. Documentation</b> tab.'}]},
 {id:'plan',title:'2 · Your first floor plan',sub:'Upload, scale, north, units, first zone, naming, circulation',steps:[
  {title:'Your first floor plan',body:'You will load a plan, give it a real scale, set north and units, draw and name a room, and set its circulation. Steps marked <b>Try it</b> wait for you — or press Next.'},
@@ -7692,6 +7734,46 @@ $('hmTours').onclick=tourPicker;$('tourPickClose').onclick=()=>{$('tourPick').st
 setTimeout(()=>{let seen='1';try{seen=localStorage.getItem('ss_tour_seen')}catch(e){}if(seen)return;const b=$('tourHint');if(b)b.style.display='flex'},1500);
 $('tourHintGo').onclick=()=>{$('tourHint').style.display='none';tourStart('ui')};
 $('tourHintNo').onclick=()=>{$('tourHint').style.display='none';try{localStorage.setItem('ss_tour_seen','1')}catch(e){}};
+
+// ========================================================================
+// V16.5: Autosave + crash recovery + "unsaved changes" warning.
+// The project lives only in the open tab, so every change (push) schedules a save of the whole
+// project (all floors, plan image included) to IndexedDB in this browser, 2 s after the last edit,
+// and again when the tab is hidden. On start, the previous session's autosave is moved to a
+// "recover" slot and offered back with a banner; new work autosaves to "current" straight away, so
+// nothing is overwritten while the banner waits. Closing or reloading with changes that were never
+// saved to a file or to Cloud asks the browser to warn first. Nothing here leaves the device.
+// ========================================================================
+const AS_DB='zoningStudio',AS_STORE='autosave';let asTimer=null,asSavedAt=null,asUnsaved=false,asErr=null;
+function asOpen(){return new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('IndexedDB is not available'));const r=indexedDB.open(AS_DB,1);
+ r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(AS_STORE))r.result.createObjectStore(AS_STORE)};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function asTx(mode,fn){return asOpen().then(db=>new Promise((ok,no)=>{const t=db.transaction(AS_STORE,mode),st=t.objectStore(AS_STORE);let out;const rq=fn(st);if(rq)rq.onsuccess=()=>{out=rq.result};
+ t.oncomplete=()=>{db.close();ok(out)};t.onerror=t.onabort=()=>{db.close();no(t.error||new Error('autosave failed'))}}))}
+const asGet=k=>asTx('readonly',st=>st.get(k)),asPut=(k,v)=>asTx('readwrite',st=>st.put(v,k)),asDel=k=>asTx('readwrite',st=>st.delete(k));
+function asHasContent(snapStr){try{const o=JSON.parse(snapStr);return(o.floors||[]).some(f=>{const d=typeof f.data==='string'?JSON.parse(f.data):f.data;return d&&((d.objs&&d.objs.length)||d.plan||(d.prog&&d.prog.length))})}catch(e){return false}}
+function asStatus(){const el=$('fSave');if(!el)return;const t=d=>new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ el.textContent=asErr?'⚠ Autosave off: '+asErr:asSavedAt?(asUnsaved?'✎ Autosaved in browser '+t(asSavedAt)+' · not saved to a file':'✔ Autosaved '+t(asSavedAt)):'';
+ el.title='Autosave keeps a copy in this browser only (IndexedDB). Use 💾 Save to keep a file, or Cloud to share.'}
+function asMark(){asUnsaved=true;clearTimeout(asTimer);asTimer=setTimeout(asSaveNow,2000)}
+async function asSaveNow(){clearTimeout(asTimer);asTimer=null;try{const snapStr=projectSnap();if(!asHasContent(snapStr))return;
+  await asPut('current',{at:Date.now(),snap:snapStr});asSavedAt=Date.now();asErr=null}catch(e){asErr=(e&&e.name==='QuotaExceededError')?'browser storage full':(e&&e.message)||'unavailable'}asStatus()}
+function asMarkSaved(){asUnsaved=false;asStatus()}
+// hook every edit, undo and redo
+(function(){const p0=push,u0=undo,r0=redo;push=function(){p0.apply(this,arguments);asMark()};undo=function(){u0.apply(this,arguments);asMark()};redo=function(){r0.apply(this,arguments);asMark()};
+ const l0=loadProjectObj;loadProjectObj=function(){const r=l0.apply(this,arguments);asUnsaved=false;setTimeout(()=>{asSaveNow().then(()=>{asUnsaved=false;asStatus()})},300);return r}})();
+$('bSave').addEventListener('click',()=>setTimeout(asMarkSaved,0));
+$('bUndo').onclick=()=>undo();$('bRedo').onclick=()=>redo();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&asTimer)asSaveNow()});
+window.addEventListener('beforeunload',e=>{if(asTimer)asSaveNow();
+ const cloudOk=typeof cloudState!=='undefined'&&cloudState.activeProject&&!cloudState.dirty;
+ if(asUnsaved&&!cloudOk){e.preventDefault();e.returnValue='';return ''}});
+// on start: offer the previous session back
+setTimeout(async()=>{let prev=null;try{prev=await asGet('current')}catch(e){asErr='unavailable';asStatus();return}
+ if(prev&&prev.snap&&asHasContent(prev.snap)){try{await asPut('recover',prev);await asDel('current')}catch(e){}
+  const b=$('asBanner');$('asWhen').textContent=new Date(prev.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});b.style.display='flex';
+  $('asRestore').onclick=async()=>{b.style.display='none';try{const r=await asGet('recover');loadProjectObj(JSON.parse(r.snap));asUnsaved=true;asStatus();toast('Restored your autosaved work',3000)}catch(e){toast('Could not restore: '+e.message,5000)}};
+  $('asDiscard').onclick=async()=>{b.style.display='none';try{await asDel('recover')}catch(e){}toast('Autosaved copy discarded',2500)}}},700);
+setInterval(asStatus,60000);
 
 // ========================================================================
 // V15.1: Plan assistant (Advanced) -- trace the plan image with plain image processing (no AI),
@@ -8159,7 +8241,7 @@ var paAiSugs=[],paAiMap=null,paAiBusy=false;
 var paOcrBusy=false,paOcrWorker=null;
 const PA_OCR_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 function paOcrLoadLib(){if(window.Tesseract)return Promise.resolve(window.Tesseract);
- return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=PA_OCR_URL;sc.onload=()=>window.Tesseract?ok(window.Tesseract):no(new Error('OCR library did not load'));sc.onerror=()=>no(new Error('could not download the OCR reader (offline?)'));document.head.appendChild(sc)})}
+ return new Promise((ok,no)=>{const sc=document.createElement('script');sc.integrity='sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';sc.crossOrigin='anonymous';sc.src=PA_OCR_URL;sc.onload=()=>window.Tesseract?ok(window.Tesseract):no(new Error('OCR library did not load'));sc.onerror=()=>no(new Error('could not download the OCR reader (offline?)'));document.head.appendChild(sc)})}
 // image -> [{text,conf(0-100),x0,y0,x1,y1}] in the canvas's pixels. Tests replace this.
 async function paOcrEngine(cnv,onProg){const T=await paOcrLoadLib();
  if(!paOcrWorker){paOcrWorker=await T.createWorker('eng',1,{logger:m=>{if(onProg&&m&&m.status==='recognizing text')onProg(m.progress||0)}});
@@ -8239,7 +8321,7 @@ async function paOcrRun(){if(paOcrBusy)return null;const C=paOcrCanvas();if(!C){
 var paOcrLast=null;
 // current defaults (the old digitizer still pointed at a retired 2024 model); Settings can override
 const PA_AI_DEFAULT={anthropic:'claude-sonnet-5',openai:'gpt-4o',google:'gemini-2.5-flash'};
-function paAiCfg(){let s={};try{s=JSON.parse(localStorage.getItem('zsSettings')||'{}')}catch(e){}
+function paAiCfg(){const s=zsReadSettings();
  return{provider:s.aiProvider||'anthropic',model:(s.aiModel||'').trim(),key:(s.aiKey||'').trim()}}
 // one call, several images (plan + annotated copy), JSON back
 async function paCallVision(cfg,images,prompt,maxTokens){const mt=maxTokens||8000,P=cfg.provider,model=cfg.model,key=cfg.key;
